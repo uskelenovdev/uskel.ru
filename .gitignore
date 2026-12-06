@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.env*
+!.env.example
+.DS_Store
+*.log
+# Existing standalone prototype is kept locally, outside the new application.
+uskel-kota-hero/

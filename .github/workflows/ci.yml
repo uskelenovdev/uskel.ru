@@ -1,0 +1,55 @@
+name: Checks
+
+on:
+  push:
+    branches: [main, dev, 'feature/**', 'hot/**']
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: uskel_ci
+          POSTGRES_USER: uskel_ci
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U uskel_ci -d uskel_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URI: postgresql://uskel_ci:ci-only-password@127.0.0.1:5432/uskel_ci
+      PAYLOAD_SECRET: ci-only-secret-not-for-production-0000000000000000
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run generate:types
+      - run: npm run generate:importmap
+      - run: npm run check
+      - run: npm run payload -- migrate
+        env:
+          NODE_ENV: production
+      - run: npm run build
+      - name: Verify the production server and admin
+        run: |
+          npm run start > /tmp/uskel-next.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          SMOKE_WAIT_FOR_SERVER=1 SMOKE_ADMIN_BOOTSTRAP=1 npm run test:smoke
