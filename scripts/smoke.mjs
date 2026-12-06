@@ -77,7 +77,7 @@ if (process.env.SMOKE_ADMIN_BOOTSTRAP === '1') {
   assert.equal(register.status, 200, 'first admin registration')
   const login = await request('/api/users/login', json({ email, password }))
   assert.equal(login.status, 200, 'admin login')
-  const { token } = await login.json()
+  const { token, user } = await login.json()
   assert.ok(token, 'login returns a session token')
   const headers = { 'Content-Type': 'application/json', Authorization: `JWT ${token}` }
   const authenticatedUsers = await request('/api/users', { headers })
@@ -95,4 +95,12 @@ if (process.env.SMOKE_ADMIN_BOOTSTRAP === '1') {
   const duplicate = await request('/api/users/first-register', json({ email, password }))
   assert.ok([400, 401, 403].includes(duplicate.status), 'first-register cannot be used after initialization')
   console.log('PASS first-admin setup, login, authorized updates and independent ru/en content')
+  if (process.env.SMOKE_CMS === '1') {
+    if (process.env.SMOKE_AUTH_FILE) {
+      const { writeFile } = await import('node:fs/promises')
+      await writeFile(process.env.SMOKE_AUTH_FILE, JSON.stringify({ token, user }), { mode: 0o600 })
+    }
+    const { runCMSChecks } = await import('./test-cms.mjs')
+    await runCMSChecks({ request, headers, token, user })
+  }
 }

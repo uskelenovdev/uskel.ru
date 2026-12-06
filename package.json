@@ -17,6 +17,8 @@
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
     "test:smoke": "node scripts/smoke.mjs",
+    "jobs:work": "node --env-file-if-exists=.env scripts/jobs-worker.mjs",
+    "seed:cms": "payload run scripts/seed-cms.ts",
     "check": "npm run lint && npm run typecheck"
   },
   "dependencies": {

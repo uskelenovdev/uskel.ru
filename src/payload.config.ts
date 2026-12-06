@@ -7,6 +7,12 @@ import { ru } from '@payloadcms/translations/languages/ru'
 import { buildConfig } from 'payload'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
+import { Pages, Services, Cases, Posts } from './collections/Content'
+import { ServiceDirections, CaseCategories, Tags, ContentTypes, BlogCategories } from './collections/Taxonomies'
+import { Media, Authors, SharedSections, Headers, Footers, Leads, Redirects } from './collections/Supporting'
+import { hasJobsToken } from './lib/cms/scheduling'
+import { authenticated, isAdmin } from './access'
+import sharp from 'sharp'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
@@ -22,10 +28,23 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: dirname },
     meta: { titleSuffix: ' — uskel.ru' },
+    timezones: { defaultTimezone: 'Europe/Moscow', supportedTimezones: [{ label: 'Москва (UTC+3)', value: 'Europe/Moscow' }, { label: 'UTC', value: 'UTC' }] },
   },
-  collections: [Users],
+  collections: [Users, Pages, Services, Cases, Posts, ServiceDirections, CaseCategories, ContentTypes, BlogCategories, Tags, Authors, Media, SharedSections, Headers, Footers, Leads, Redirects],
   globals: [SiteSettings],
   editor: lexicalEditor(),
+  sharp,
+  upload: { limits: { fileSize: 100 * 1024 * 1024 }, abortOnLimit: true },
+  jobs: {
+    access: { run: ({ req }) => isAdmin(req.user) || hasJobsToken(req), queue: ({ req }) => Boolean(req.user), cancel: ({ req }) => Boolean(req.user) },
+    deleteJobOnComplete: false,
+    jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
+      ...defaultJobsCollection,
+      labels: { singular: 'Задание', plural: 'Очередь публикаций' },
+      admin: { ...defaultJobsCollection.admin, group: 'Блог', hidden: false },
+      access: { ...defaultJobsCollection.access, read: authenticated },
+    }),
+  },
   localization: {
     locales: [
       { code: 'ru', label: 'Русский' },
@@ -41,4 +60,9 @@ export default buildConfig({
     push: process.env.NODE_ENV !== 'production',
   }),
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+}).then(config => {
+  // Payload registers its built-in task during sanitization, after user jobs config.
+  const scheduledPublish = config.jobs.tasks?.find(task => task.slug === 'schedulePublish')
+  if (scheduledPublish) scheduledPublish.retries = 3
+  return config
 })
