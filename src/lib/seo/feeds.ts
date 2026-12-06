@@ -13,16 +13,15 @@ export async function feedXML(locale: Locale, fresh = false) {
         e.kind === 'posts' &&
         e.doc?.publishedAt &&
         Date.parse(e.doc.publishedAt) <= now &&
-        ready(e) &&
         (!fresh ||
-          (e.doc.freshFeed &&
+          (ready(e) &&
+            e.doc.freshFeed &&
             Date.parse(e.doc.publishedAt) >= now - 8 * 86400000)),
     )
     .sort(
       (a, b) =>
         Date.parse(b.doc!.publishedAt!) - Date.parse(a.doc!.publishedAt!),
     )
-    .slice(0, 200)
   const payload = await getPayload({ config })
   const published = entries.length
     ? await payload.find({
@@ -50,7 +49,7 @@ export async function feedXML(locale: Locale, fresh = false) {
     )
       continue
     const item = `<item><title>${x(entry.title)}</title><link>${x(absoluteURL(entry.path, locale))}</link><guid isPermaLink="true">${x(absoluteURL(entry.path, locale))}</guid><pubDate>${new Date(entry.doc!.publishedAt!).toUTCString()}</pubDate><description>${x(entry.description)}</description>${fresh ? `<yandex:full-text>${x(text)}</yandex:full-text>` : `<content:encoded>${x(text)}</content:encoded>`}</item>`
-    if (Buffer.byteLength(items + item, 'utf8') > 9_500_000) break
+    if (fresh && Buffer.byteLength(items + item, 'utf8') > 9_500_000) break
     items += item
   }
   return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:yandex="http://news.yandex.ru" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>${x(inv.settings.siteName)} — ${locale === 'ru' ? 'Блог' : 'Blog'}</title><link>${x(absoluteURL('/blog', locale))}</link><description>${x(inv.settings.description || inv.settings.siteName)}</description><language>${locale}</language>${items}</channel></rss>`

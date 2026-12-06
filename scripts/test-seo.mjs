@@ -68,14 +68,14 @@ export async function runSEOChecks({ request, headers }) {
   assert.equal(typeR.status, 201)
   const type = (await typeR.json()).doc
   const text =
-    'Проверочный редакционный материал о технической работе сайта. '.repeat(20)
+    'Проверочный редакционный материал: & < > " \' о технической работе сайта. '.repeat(20)
   const content = {
     title: 'Публикация SEO ' + suffix,
     slug: 'seo-' + suffix,
     contentType: type.id,
     enabledLocales: ['ru'],
-    seo: { indexReady: true },
-    freshFeed: true,
+    seo: { indexReady: false, noIndex: true },
+    freshFeed: false,
     layout: [
       {
         blockType: 'text',
@@ -133,7 +133,22 @@ export async function runSEOChecks({ request, headers }) {
   assert.equal(publish.status, 200)
   assert.ok(
     (await (await request('/feeds/ru.xml')).text()).includes(suffix),
-    'manual publication updates cached feed',
+    'manual publication updates cached feed without SEO readiness or fresh export flags',
+  )
+  const ordinaryFeed = await (await request('/feeds/ru.xml')).text()
+  assert.ok(
+    ordinaryFeed.includes('&amp; &lt; &gt; &quot; &apos;'),
+    'RSS escapes all five XML characters',
+  )
+  assert.ok(
+    !(await (await request('/feeds/yandex-fresh.xml')).text()).includes(suffix),
+  )
+  assert.equal(
+    (await request(`/api/posts/${post.id}`, {
+      ...json({ seo: { indexReady: true, noIndex: false }, freshFeed: true }),
+      method: 'PATCH',
+    })).status,
+    200,
   )
   assert.ok(
     (await (await request('/feeds/yandex-fresh.xml')).text()).includes(

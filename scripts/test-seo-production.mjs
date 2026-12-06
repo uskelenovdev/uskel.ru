@@ -91,7 +91,8 @@ export async function runProductionSEOChecks({ request, headers }) {
     ),
   )
   assert.ok(
-    !(await (await request('/feeds/ru.xml')).text()).includes('ready-' + id),
+    (await (await request('/feeds/ru.xml')).text()).includes('ready-' + id),
+    'public blog RSS is independent of search indexing flags',
   )
   await request(`/api/posts/${post.id}`, { method: 'DELETE', headers })
   await request(`/api/content-types/${type.id}`, { method: 'DELETE', headers })
