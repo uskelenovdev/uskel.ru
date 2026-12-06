@@ -103,9 +103,15 @@ if (process.env.SMOKE_ADMIN_BOOTSTRAP === '1') {
     const { runCMSChecks } = await import('./test-cms.mjs')
     await runCMSChecks({ request, headers, token, user })
     if (process.env.SMOKE_DESIGN === '1') {
-      const { spawnSync } = await import('node:child_process')
-      const seeded = spawnSync(process.execPath, ['node_modules/payload/bin.js', 'run', 'scripts/seed-design.ts'], { stdio: 'inherit', env: { ...process.env, NODE_ENV: 'production' } })
-      assert.equal(seeded.status, 0, 'design demo seed')
+      const { spawn } = await import('node:child_process')
+      // Keep Node's event loop alive so expired HTTP keep-alive sockets are retired
+      // while the seed process is running (it can take several seconds on CI).
+      const seeded = spawn(process.execPath, ['node_modules/payload/bin.js', 'run', 'scripts/seed-design.ts'], { stdio: 'inherit', env: { ...process.env, NODE_ENV: 'production' } })
+      const code = await new Promise((resolve, reject) => {
+        seeded.once('error', reject)
+        seeded.once('exit', resolve)
+      })
+      assert.equal(code, 0, 'design demo seed')
       const { runDesignChecks } = await import('./test-design.mjs')
       await runDesignChecks({ request, headers })
     }

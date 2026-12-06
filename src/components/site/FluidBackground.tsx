@@ -117,6 +117,11 @@ export function FluidBackground({
               break
             }
           }
+          // Keep the text contrast adjustment when continuous motion is paused.
+          if ((isPaused || document.hidden) && !lost) {
+            uniforms.uIntensity.value = targetIntensity
+            render()
+          }
         }
         const visibility = () => {
           if (document.hidden) stop()
