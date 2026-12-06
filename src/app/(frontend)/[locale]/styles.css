@@ -1,6 +1,6 @@
 @font-face {
   font-family: Manrope;
-  src: url('/fonts/Manrope-Variable.ttf') format('truetype');
+  src: url("/fonts/Manrope-Variable.ttf") format("truetype");
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
@@ -611,7 +611,7 @@ strong {
   overflow: hidden;
   clip-path: inset(50%);
 }
-.contact-form input:not([type='checkbox']),
+.contact-form input:not([type="checkbox"]),
 .contact-form textarea {
   color: #121212;
   background: transparent;
@@ -653,7 +653,7 @@ strong {
   left: -10000px;
   visibility: hidden;
 }
-.contact-form [role='alert'] {
+.contact-form [role="alert"] {
   color: #b53200;
 }
 .form-success {
@@ -833,7 +833,7 @@ strong {
   font-size: 15px;
   background: #12121288;
 }
-.filter-link[aria-current='page'] {
+.filter-link[aria-current="page"] {
   background: var(--accent);
   border-color: var(--accent);
 }
@@ -912,7 +912,7 @@ strong {
   padding: 10px 16px;
   border-radius: 6px;
 }
-.pagination a[aria-current='page'] {
+.pagination a[aria-current="page"] {
   background: var(--accent);
 }
 .empty-list {
@@ -1231,7 +1231,7 @@ strong {
     grid-template-columns: 1fr;
     gap: 14px;
   }
-  .contact-form input:not([type='checkbox']),
+  .contact-form input:not([type="checkbox"]),
   .contact-form textarea {
     font-size: 16px;
     min-height: 54px;
@@ -1433,4 +1433,16 @@ strong {
   .footer-channels .footer-email {
     align-self: flex-start;
   }
+}
+.services-grid article {
+  min-width: 0;
+}
+.services-grid article > div {
+  min-width: 0;
+}
+.service-divider picture {
+  display: block;
+  width: 100%;
+  height: 1px;
+  overflow: hidden;
 }
