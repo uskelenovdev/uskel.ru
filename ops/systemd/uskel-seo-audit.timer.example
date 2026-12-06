@@ -1,0 +1,9 @@
+# Review schedule and failure notifications when configuring the actual server.
+[Unit]
+Description=Periodic USKEL technical SEO check
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=15m
+Persistent=true
+[Install]
+WantedBy=timers.target

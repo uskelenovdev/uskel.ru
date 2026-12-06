@@ -43,13 +43,28 @@ jobs:
       - run: npm run generate:types
       - run: npm run generate:importmap
       - run: npm run check
+      - run: npm run test:seo:unit
+      - run: npm run test:seo:indexnow
       - run: npm run payload -- migrate
         env:
           NODE_ENV: production
       - run: npm run build
       - name: Verify the production server and admin
         run: |
-          npm run start > /tmp/uskel-next.log 2>&1 &
+          node scripts/start.mjs > /tmp/uskel-next.log 2>&1 &
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT
-          SMOKE_WAIT_FOR_SERVER=1 SMOKE_ADMIN_BOOTSTRAP=1 SMOKE_CMS=1 SMOKE_DESIGN=1 npm run test:smoke
+          SMOKE_AUTH_FILE=/tmp/uskel-seo-auth.json SMOKE_WAIT_FOR_SERVER=1 SMOKE_ADMIN_BOOTSTRAP=1 SMOKE_CMS=1 SMOKE_DESIGN=1 npm run test:smoke
+      - name: Verify indexing-enabled production metadata without external submissions
+        env:
+          NEXT_PUBLIC_SERVER_URL: https://uskel.ru
+          DEPLOYMENT_ENV: production
+          SITE_INDEXING: 'true'
+          INDEXNOW_ENABLED: 'false'
+          SEO_AUTH_FILE: /tmp/uskel-seo-auth.json
+        run: |
+          npm run build
+          node scripts/start.mjs > /tmp/uskel-seo-production.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          npm run test:seo:production

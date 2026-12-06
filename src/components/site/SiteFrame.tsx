@@ -1,3 +1,5 @@
+import { Breadcrumbs } from '../seo/Breadcrumbs'
+import type { Crumb } from '@/lib/seo/page'
 import type { ReactNode } from 'react'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -22,6 +24,7 @@ export async function SiteFrame({
   footer,
   translation,
   home = false,
+  breadcrumbs,
 }: {
   children: ReactNode
   locale: Locale
@@ -30,6 +33,7 @@ export async function SiteFrame({
   footer?: unknown
   translation?: string
   home?: boolean
+  breadcrumbs?: Crumb[]
 }) {
   const payload = await getPayload({ config })
   const settings = await getSettings(locale)
@@ -98,7 +102,12 @@ export async function SiteFrame({
               : null
           }
         />
-        <main id="main-content">{children}</main>
+        <main id="main-content">
+          {!home && breadcrumbs && (
+            <Breadcrumbs items={breadcrumbs} locale={locale} />
+          )}
+          {children}
+        </main>
         <footer
           className={`site-footer chrome-${foot?.variant || 'default'}`}
           data-footer={footerID}

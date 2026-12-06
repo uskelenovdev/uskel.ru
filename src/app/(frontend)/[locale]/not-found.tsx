@@ -4,7 +4,16 @@ import { localizedPath } from '@/lib/cms/types'
 export default async function NotFound() {
   const locale = (await getLocale()) === 'en' ? 'en' : 'ru'
   return (
-    <SiteFrame locale={locale}>
+    <SiteFrame
+      locale={locale}
+      breadcrumbs={[
+        { title: locale === 'ru' ? 'Главная' : 'Home', path: '/' },
+        {
+          title: locale === 'ru' ? 'Страница не найдена' : 'Page not found',
+          path: '/404',
+        },
+      ]}
+    >
       <section className="error-page">
         <p className="eyebrow">404</p>
         <h1>{locale === 'ru' ? 'Страница не найдена' : 'Page not found'}</h1>

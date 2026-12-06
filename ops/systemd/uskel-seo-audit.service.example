@@ -1,0 +1,15 @@
+[Unit]
+Description=USKEL technical SEO audit
+After=network-online.target
+[Service]
+Type=oneshot
+User=uskel
+WorkingDirectory=/opt/uskel/current
+EnvironmentFile=/etc/uskel/seo-audit.env
+StateDirectory=uskel-seo
+Environment=SEO_AUDIT_REPORT=/var/lib/uskel-seo/report.json
+ExecStart=/usr/bin/node scripts/seo-audit.mjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

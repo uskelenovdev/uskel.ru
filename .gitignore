@@ -13,3 +13,6 @@ next-env.d.ts
 # Existing standalone prototype is kept locally, outside the new application.
 uskel-kota-hero/
 media/
+
+# Local audit reports can include non-public development URLs.
+/reports/

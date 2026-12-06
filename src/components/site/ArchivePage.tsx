@@ -1,3 +1,6 @@
+import { StructuredData } from '../seo/StructuredData'
+import { breadcrumbs } from '@/lib/seo/page'
+import { paginatedPath } from '@/lib/seo/urls'
 import { getArchive } from '@/lib/cms/archives'
 import { localizedPath, type Locale } from '@/lib/cms/types'
 import { SiteFrame } from './SiteFrame'
@@ -22,8 +25,11 @@ export async function ArchivePage({
         model.section === 'services' ? 'direction' : 'category',
         model.activeCategory,
       )
-    if (page > 1) query.set('page', String(page))
-    return localizedPath(path, locale) + (query.size ? `?${query}` : '')
+
+    return (
+      localizedPath(paginatedPath(path, page), locale) +
+      (query.size ? `?${query}` : '')
+    )
   }
   const categoryHref = (slug: string) =>
     model.section === 'services'
@@ -36,12 +42,20 @@ export async function ArchivePage({
     <SiteFrame
       locale={locale}
       section={model.section}
+      breadcrumbs={await breadcrumbs(
+        paginatedPath(path, model.page),
+        locale,
+        model.page > 1
+          ? `${model.heading} — ${ru ? 'Страница' : 'Page'} ${model.page}`
+          : model.heading,
+      )}
       translation={
         path === root || ['/blog/authors', '/blog/tags'].includes(path)
           ? localizedPath(path, other)
           : undefined
       }
     >
+      <StructuredData path={paginatedPath(path, model.page)} locale={locale} />
       <div className="archive-heading">
         <a className="eyebrow" href={localizedPath('/', locale)}>
           USK DEV. / {ru ? 'Разделы' : 'Explore'}

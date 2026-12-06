@@ -1,0 +1,37 @@
+# Review certificates, upstream ports and paths on the actual server before use.
+# Log the URL path rather than $request_uri to avoid collecting form/search/UTM values.
+log_format uskel_crawl '$remote_addr [$time_local] "$request_method $uri $server_protocol" '
+                      '$status $body_bytes_sent $request_time "$http_user_agent"';
+server {
+    listen 80;
+    server_name uskel.ru www.uskel.ru;
+    return 301 https://uskel.ru$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name www.uskel.ru;
+    ssl_certificate /etc/letsencrypt/live/uskel.ru/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/uskel.ru/privkey.pem;
+    return 301 https://uskel.ru$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name uskel.ru;
+    ssl_certificate /etc/letsencrypt/live/uskel.ru/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/uskel.ru/privkey.pem;
+    access_log /var/log/nginx/uskel-crawl.log uskel_crawl;
+    client_max_body_size 100m;
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json application/xml application/rss+xml image/svg+xml;
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # Do not proxy-cache admin, previews, feeds or document errors.
+        proxy_read_timeout 60s;
+    }
+}
+# Separate dev virtual host: separate upstream/database/media, SITE_INDEXING=false.
+# Add X-Robots-Tag noindex,nofollow ALWAYS. If HTTP authentication is chosen,
+# store its password file outside the repository. Never reuse production DB/secrets.

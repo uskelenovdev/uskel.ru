@@ -1,4 +1,5 @@
 'use client'
+import { reachGoal } from '../seo/Metrika'
 import { useRef, useState, type FormEvent } from 'react'
 export function ContactForm({
   labels,
@@ -43,6 +44,8 @@ export function ContactForm({
         }),
       })
       if (!response.ok) throw new Error('Rejected')
+      const result = await response.json()
+      if (result.saved === true) reachGoal('lead_submit', submission.current)
       setState('success')
     } catch {
       setState('error')
@@ -55,12 +58,13 @@ export function ContactForm({
       </p>
     )
   return (
-    <form className="contact-form" onSubmit={submit}>
+    <form className="contact-form ym-disable-keys" onSubmit={submit}>
       <div className="form-row">
         <label>
           <span>{labels.nameLabel}</span>
           <input
             name="name"
+            className="ym-disable-keys"
             autoComplete="name"
             required
             minLength={2}
@@ -72,6 +76,7 @@ export function ContactForm({
           <span>{labels.phoneLabel}</span>
           <input
             name="phone"
+            className="ym-disable-keys"
             type="tel"
             autoComplete="tel"
             required
@@ -85,6 +90,7 @@ export function ContactForm({
         <span>{labels.messageLabel}</span>
         <textarea
           name="message"
+          className="ym-disable-keys"
           maxLength={4000}
           placeholder={labels.messageLabel}
           rows={2}

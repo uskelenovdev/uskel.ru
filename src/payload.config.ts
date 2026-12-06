@@ -5,11 +5,27 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { en } from '@payloadcms/translations/languages/en'
 import { ru } from '@payloadcms/translations/languages/ru'
 import { buildConfig } from 'payload'
+import { IndexNowEvents } from './collections/IndexNowEvents'
+import { indexNowTask } from './lib/seo/indexnow'
 import { Users } from './collections/Users'
 import { SiteSettings } from './globals/SiteSettings'
 import { Pages, Services, Cases, Posts } from './collections/Content'
-import { ServiceDirections, CaseCategories, Tags, ContentTypes, BlogCategories } from './collections/Taxonomies'
-import { Media, Authors, SharedSections, Headers, Footers, Leads, Redirects } from './collections/Supporting'
+import {
+  ServiceDirections,
+  CaseCategories,
+  Tags,
+  ContentTypes,
+  BlogCategories,
+} from './collections/Taxonomies'
+import {
+  Media,
+  Authors,
+  SharedSections,
+  Headers,
+  Footers,
+  Leads,
+  Redirects,
+} from './collections/Supporting'
 import { hasJobsToken } from './lib/cms/scheduling'
 import { authenticated, isAdmin } from './access'
 import sharp from 'sharp'
@@ -18,7 +34,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 if (!process.env.PAYLOAD_SECRET || !process.env.DATABASE_URI) {
-  throw new Error('Missing PAYLOAD_SECRET or DATABASE_URI. Run npm run setup:local before starting.')
+  throw new Error(
+    'Missing PAYLOAD_SECRET or DATABASE_URI. Run npm run setup:local before starting.',
+  )
 }
 
 export default buildConfig({
@@ -28,15 +46,46 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: dirname },
     meta: { titleSuffix: ' — uskel.ru' },
-    timezones: { defaultTimezone: 'Europe/Moscow', supportedTimezones: [{ label: 'Москва (UTC+3)', value: 'Europe/Moscow' }, { label: 'UTC', value: 'UTC' }] },
+    timezones: {
+      defaultTimezone: 'Europe/Moscow',
+      supportedTimezones: [
+        { label: 'Москва (UTC+3)', value: 'Europe/Moscow' },
+        { label: 'UTC', value: 'UTC' },
+      ],
+    },
   },
-  collections: [Users, Pages, Services, Cases, Posts, ServiceDirections, CaseCategories, ContentTypes, BlogCategories, Tags, Authors, Media, SharedSections, Headers, Footers, Leads, Redirects],
+  collections: [
+    IndexNowEvents,
+    Users,
+    Pages,
+    Services,
+    Cases,
+    Posts,
+    ServiceDirections,
+    CaseCategories,
+    ContentTypes,
+    BlogCategories,
+    Tags,
+    Authors,
+    Media,
+    SharedSections,
+    Headers,
+    Footers,
+    Leads,
+    Redirects,
+  ],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   sharp,
   upload: { limits: { fileSize: 100 * 1024 * 1024 }, abortOnLimit: true },
   jobs: {
-    access: { run: ({ req }) => isAdmin(req.user) || hasJobsToken(req), queue: ({ req }) => Boolean(req.user), cancel: ({ req }) => Boolean(req.user) },
+    tasks: [indexNowTask],
+    enableConcurrencyControl: true,
+    access: {
+      run: ({ req }) => isAdmin(req.user) || hasJobsToken(req),
+      queue: ({ req }) => Boolean(req.user),
+      cancel: ({ req }) => Boolean(req.user),
+    },
     deleteJobOnComplete: false,
     jobsCollectionOverrides: ({ defaultJobsCollection }) => ({
       ...defaultJobsCollection,
@@ -60,9 +109,11 @@ export default buildConfig({
     push: process.env.NODE_ENV !== 'production',
   }),
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
-}).then(config => {
+}).then((config) => {
   // Payload registers its built-in task during sanitization, after user jobs config.
-  const scheduledPublish = config.jobs.tasks?.find(task => task.slug === 'schedulePublish')
+  const scheduledPublish = config.jobs.tasks?.find(
+    (task) => task.slug === 'schedulePublish',
+  )
   if (scheduledPublish) scheduledPublish.retries = 3
   return config
 })

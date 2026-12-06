@@ -23,7 +23,11 @@
     "jobs:work": "node --env-file-if-exists=.env scripts/jobs-worker.mjs",
     "seed:cms": "payload run scripts/seed-cms.ts",
     "seed:design": "payload run scripts/seed-design.ts",
-    "check": "npm run lint && npm run typecheck"
+    "check": "npm run lint && npm run typecheck",
+    "test:seo:unit": "node --experimental-strip-types scripts/test-seo-unit.mjs",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "test:seo:indexnow": "tsx scripts/test-indexnow.ts",
+    "test:seo:production": "node scripts/test-seo-production.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
@@ -46,6 +50,7 @@
     "@types/three": "0.161.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
+    "tsx": "4.23.15",
     "typescript": "5.9.3"
   },
   "overrides": {

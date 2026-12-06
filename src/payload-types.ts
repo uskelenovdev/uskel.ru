@@ -20,6 +20,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'indexnow-events': IndexnowEvent;
     users: User;
     pages: Page;
     services: Service;
@@ -45,6 +46,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'indexnow-events': IndexnowEventsSelect<false> | IndexnowEventsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -85,6 +87,7 @@ export interface Config {
   user: User;
   jobs: {
     tasks: {
+      indexNow: TaskIndexNow;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -111,6 +114,20 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "indexnow-events".
+ */
+export interface IndexnowEvent {
+  id: number;
+  fingerprint: string;
+  url: string;
+  status?: ('pending' | 'sent' | 'skipped') | null;
+  httpStatus?: number | null;
+  lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -354,6 +371,10 @@ export interface Page {
    */
   footer?: (number | null) | Footer;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -608,6 +629,10 @@ export interface Service {
    */
   footer?: (number | null) | Footer;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -833,6 +858,10 @@ export interface Case {
    */
   footer?: (number | null) | Footer;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -1107,6 +1136,10 @@ export interface CaseCategory {
   description?: string | null;
   parent?: (number | null) | CaseCategory;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -1129,6 +1162,10 @@ export interface ServiceDirection {
   description?: string | null;
   parent?: (number | null) | ServiceDirection;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -1351,12 +1388,27 @@ export interface Post {
    */
   footer?: (number | null) | Footer;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
     noIndex?: boolean | null;
   };
   publishedAt?: string | null;
+  /**
+   * Только подходящие редакционные материалы; требуется ручная проверка условий Яндекса. Черновики и тестовый контент не экспортируются.
+   */
+  freshFeed?: boolean | null;
+  video?: {
+    name?: string | null;
+    description?: string | null;
+    thumbnail?: (number | null) | Media;
+    file?: (number | null) | Media;
+    uploadedAt?: string | null;
+  };
   contentType: number | ContentType;
   category?: (number | null) | BlogCategory;
   authors?: (number | Author)[] | null;
@@ -1376,9 +1428,14 @@ export interface ContentType {
    * Строчные латинские буквы, цифры и дефисы. Например: yandex-direct.
    */
   slug: string;
+  schemaType?: ('BlogPosting' | 'Article' | 'NewsArticle') | null;
   categoryMode: 'required' | 'none';
   description?: string | null;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -1402,6 +1459,10 @@ export interface BlogCategory {
   key?: string | null;
   description?: string | null;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -1431,6 +1492,10 @@ export interface Author {
       }[]
     | null;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -1452,6 +1517,10 @@ export interface Tag {
   slug: string;
   description?: string | null;
   seo?: {
+    /**
+     * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+     */
+    indexReady?: boolean | null;
     title?: string | null;
     description?: string | null;
     image?: (number | null) | Media;
@@ -1563,7 +1632,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug: 'inline' | 'indexNow' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1596,10 +1665,14 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'indexNow' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  /**
+   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
+   */
+  concurrencyKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1610,6 +1683,10 @@ export interface PayloadJob {
 export interface PayloadLockedDocument {
   id: number;
   document?:
+    | ({
+        relationTo: 'indexnow-events';
+        value: number | IndexnowEvent;
+      } | null)
     | ({
         relationTo: 'users';
         value: number | User;
@@ -1719,6 +1796,19 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "indexnow-events_select".
+ */
+export interface IndexnowEventsSelect<T extends boolean = true> {
+  fingerprint?: T;
+  url?: T;
+  status?: T;
+  httpStatus?: T;
+  lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1957,6 +2047,7 @@ export interface PagesSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2179,6 +2270,7 @@ export interface ServicesSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2402,6 +2494,7 @@ export interface CasesSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2627,12 +2720,23 @@ export interface PostsSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
         noIndex?: T;
       };
   publishedAt?: T;
+  freshFeed?: T;
+  video?:
+    | T
+    | {
+        name?: T;
+        description?: T;
+        thumbnail?: T;
+        file?: T;
+        uploadedAt?: T;
+      };
   contentType?: T;
   category?: T;
   authors?: T;
@@ -2653,6 +2757,7 @@ export interface ServiceDirectionsSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2673,6 +2778,7 @@ export interface CaseCategoriesSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2688,11 +2794,13 @@ export interface CaseCategoriesSelect<T extends boolean = true> {
 export interface ContentTypesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  schemaType?: T;
   categoryMode?: T;
   description?: T;
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2714,6 +2822,7 @@ export interface BlogCategoriesSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2733,6 +2842,7 @@ export interface TagsSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -2760,6 +2870,7 @@ export interface AuthorsSelect<T extends boolean = true> {
   seo?:
     | T
     | {
+        indexReady?: T;
         title?: T;
         description?: T;
         image?: T;
@@ -3124,6 +3235,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  concurrencyKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3167,6 +3279,11 @@ export interface SiteSetting {
   id: number;
   siteName: string;
   description?: string | null;
+  organization?: {
+    name?: string | null;
+    logo?: (number | null) | Media;
+    address?: string | null;
+  };
   phone?: string | null;
   email?: string | null;
   telegram?: string | null;
@@ -3174,6 +3291,16 @@ export interface SiteSetting {
   defaultFooter?: (number | null) | Footer;
   sections?: {
     pages?: {
+      seo?: {
+        /**
+         * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+         */
+        indexReady?: boolean | null;
+        title?: string | null;
+        description?: string | null;
+        image?: (number | null) | Media;
+        noIndex?: boolean | null;
+      };
       /**
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
@@ -3186,6 +3313,16 @@ export interface SiteSetting {
       description?: string | null;
     };
     services?: {
+      seo?: {
+        /**
+         * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+         */
+        indexReady?: boolean | null;
+        title?: string | null;
+        description?: string | null;
+        image?: (number | null) | Media;
+        noIndex?: boolean | null;
+      };
       /**
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
@@ -3198,6 +3335,16 @@ export interface SiteSetting {
       description?: string | null;
     };
     cases?: {
+      seo?: {
+        /**
+         * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+         */
+        indexReady?: boolean | null;
+        title?: string | null;
+        description?: string | null;
+        image?: (number | null) | Media;
+        noIndex?: boolean | null;
+      };
       /**
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
@@ -3210,6 +3357,16 @@ export interface SiteSetting {
       description?: string | null;
     };
     blog?: {
+      seo?: {
+        /**
+         * Включайте только для реальных готовых материалов. Dev всегда закрыт от индексации.
+         */
+        indexReady?: boolean | null;
+        title?: string | null;
+        description?: string | null;
+        image?: (number | null) | Media;
+        noIndex?: boolean | null;
+      };
       /**
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
@@ -3234,6 +3391,13 @@ export interface SiteSetting {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   description?: T;
+  organization?:
+    | T
+    | {
+        name?: T;
+        logo?: T;
+        address?: T;
+      };
   phone?: T;
   email?: T;
   telegram?: T;
@@ -3245,6 +3409,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         pages?:
           | T
           | {
+              seo?:
+                | T
+                | {
+                    indexReady?: T;
+                    title?: T;
+                    description?: T;
+                    image?: T;
+                    noIndex?: T;
+                  };
               header?: T;
               footer?: T;
               heading?: T;
@@ -3253,6 +3426,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         services?:
           | T
           | {
+              seo?:
+                | T
+                | {
+                    indexReady?: T;
+                    title?: T;
+                    description?: T;
+                    image?: T;
+                    noIndex?: T;
+                  };
               header?: T;
               footer?: T;
               heading?: T;
@@ -3261,6 +3443,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         cases?:
           | T
           | {
+              seo?:
+                | T
+                | {
+                    indexReady?: T;
+                    title?: T;
+                    description?: T;
+                    image?: T;
+                    noIndex?: T;
+                  };
               header?: T;
               footer?: T;
               heading?: T;
@@ -3269,6 +3460,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         blog?:
           | T
           | {
+              seo?:
+                | T
+                | {
+                    indexReady?: T;
+                    title?: T;
+                    description?: T;
+                    image?: T;
+                    noIndex?: T;
+                  };
               header?: T;
               footer?: T;
               heading?: T;
@@ -3290,6 +3490,16 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskIndexNow".
+ */
+export interface TaskIndexNow {
+  input: {
+    eventID: number;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,3 +1,5 @@
+import { breadcrumbs } from '@/lib/seo/page'
+import { StructuredData } from '../seo/StructuredData'
 import config from '@payload-config'
 import { getPayload, type TypedUser } from 'payload'
 import { draftMode, headers } from 'next/headers'
@@ -82,84 +84,96 @@ export async function ContentPage({
       header={doc.header}
       footer={doc.footer}
       home={home}
+      breadcrumbs={
+        !home ? await breadcrumbs(doc.url || '/', locale, doc.title) : undefined
+      }
       translation={
         translation ? localizedPath(doc.url || '/', otherLocale) : undefined
       }
     >
-      {user && (
-        <aside className="preview-banner">
-          {locale === 'ru' ? 'Предпросмотр черновика' : 'Draft preview'}
-          <form method="post" action="/api/preview/exit">
-            <input
-              type="hidden"
-              name="path"
-              value={localizedPath(doc.url || '/', locale)}
-            />
-            <button type="submit">
-              {locale === 'ru' ? 'Выйти' : 'Exit preview'}
-            </button>
-          </form>
-        </aside>
-      )}
-      {(!home ||
-        !doc.layout?.some((block) => block.blockType === 'agencyHero')) && (
-        <div className="page-heading">
-          <a
-            className="eyebrow"
-            href={localizedPath(
-              collection === 'posts'
-                ? '/blog'
-                : collection === 'pages'
-                  ? '/'
-                  : `/${collection}`,
-              locale,
+      <StructuredData
+        path={doc.url || '/'}
+        locale={locale}
+        preview={Boolean(user)}
+      />
+      <article id={collection === 'posts' ? 'article' : undefined}>
+        {user && (
+          <aside className="preview-banner">
+            {locale === 'ru' ? 'Предпросмотр черновика' : 'Draft preview'}
+            <form method="post" action="/api/preview/exit">
+              <input
+                type="hidden"
+                name="path"
+                value={localizedPath(doc.url || '/', locale)}
+              />
+              <button type="submit">
+                {locale === 'ru' ? 'Выйти' : 'Exit preview'}
+              </button>
+            </form>
+          </aside>
+        )}
+        {(!home ||
+          !doc.layout?.some((block) => block.blockType === 'agencyHero')) && (
+          <div className="page-heading">
+            <a
+              className="eyebrow"
+              href={localizedPath(
+                collection === 'posts'
+                  ? '/blog'
+                  : collection === 'pages'
+                    ? '/'
+                    : `/${collection}`,
+                locale,
+              )}
+            >
+              ← {locale === 'ru' ? 'Назад к разделу' : 'Back to section'}
+            </a>
+            <h1>{doc.title}</h1>
+            {doc.excerpt && <p className="description">{doc.excerpt}</p>}
+            {collection === 'posts' && doc.publishedAt && (
+              <time dateTime={doc.publishedAt}>
+                {new Intl.DateTimeFormat(locale, {
+                  dateStyle: 'long',
+                  timeZone: 'Europe/Moscow',
+                }).format(new Date(doc.publishedAt))}
+              </time>
             )}
+            {doc.cover && (
+              <FileView file={doc.cover} locale={locale} priority />
+            )}
+          </div>
+        )}
+        {authors?.docs.length || tags?.docs.length ? (
+          <nav
+            className="taxonomy-links"
+            aria-label={locale === 'ru' ? 'Авторы и теги' : 'Authors and tags'}
           >
-            ← {locale === 'ru' ? 'Назад к разделу' : 'Back to section'}
-          </a>
-          <h1>{doc.title}</h1>
-          {doc.excerpt && <p className="description">{doc.excerpt}</p>}
-          {collection === 'posts' && doc.publishedAt && (
-            <time dateTime={doc.publishedAt}>
-              {new Intl.DateTimeFormat(locale, {
-                dateStyle: 'long',
-                timeZone: 'Europe/Moscow',
-              }).format(new Date(doc.publishedAt))}
-            </time>
-          )}
-          {doc.cover && <FileView file={doc.cover} locale={locale} />}
-        </div>
-      )}
-      {authors?.docs.length || tags?.docs.length ? (
-        <nav
-          className="taxonomy-links"
-          aria-label={locale === 'ru' ? 'Авторы и теги' : 'Authors and tags'}
-        >
-          {authors?.docs
-            .filter((author) => author.title)
-            .map((author) => (
-              <a
-                className="filter-link"
-                href={localizedPath(`/blog/authors/${author.slug}`, locale)}
-                key={`author-${author.id}`}
-              >
-                {author.title}
-              </a>
-            ))}
-          {tags?.docs
-            .filter((tag) => tag.title)
-            .map((tag) => (
-              <a
-                className="filter-link"
-                href={localizedPath(`/blog/tags/${tag.slug}`, locale)}
-                key={`tag-${tag.id}`}
-              >
-                #{tag.title}
-              </a>
-            ))}
-        </nav>
-      ) : null}
-      <Blocks blocks={doc.layout} locale={locale} user={user} home={home} />
+            {authors?.docs
+              .filter((author) => author.title)
+              .map((author) => (
+                <a
+                  className="filter-link"
+                  href={localizedPath(`/blog/authors/${author.slug}`, locale)}
+                  key={`author-${author.id}`}
+                >
+                  {author.title}
+                </a>
+              ))}
+            {tags?.docs
+              .filter((tag) => tag.title)
+              .map((tag) => (
+                <a
+                  className="filter-link"
+                  href={localizedPath(`/blog/tags/${tag.slug}`, locale)}
+                  key={`tag-${tag.id}`}
+                >
+                  #{tag.title}
+                </a>
+              ))}
+          </nav>
+        ) : null}
+        <Blocks blocks={doc.layout} locale={locale} user={user} home={home} />
+      </article>
     </SiteFrame>
   )
 }

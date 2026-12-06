@@ -12,8 +12,12 @@ export function relationID(value: unknown): number | undefined {
     return Number(value.id) || undefined
   return undefined
 }
-export const localizedPath = (path: string, locale: string) =>
-  locale === 'en' ? `/en${path === '/' ? '' : path}` : path
+export function localizedPath(path: string, locale: string) {
+  const match = path.match(/^([^?#]*)(.*)$/)!
+  const clean = '/' + match[1].split('/').filter(Boolean).join('/')
+  const localized = locale === 'en' ? `/en${clean === '/' ? '' : clean}` : clean
+  return (localized === '/' ? '/' : localized + '/') + match[2]
+}
 export function safeHref(value: unknown): string {
   if (typeof value !== 'string') return '#'
   if (/^\/(?!\/)/.test(value) && !value.includes('\\')) return value

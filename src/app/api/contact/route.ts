@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     limit: 1,
     depth: 0,
   })
-  if (existing.totalDocs) return Response.json({ ok: true })
+  if (existing.totalDocs) return Response.json({ ok: true, saved: true })
   const key =
     request.headers.get('x-real-ip') ||
     request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
@@ -104,5 +104,5 @@ export async function POST(request: Request) {
       return Response.json({ error: 'Unable to save' }, { status: 500 })
     }
   }
-  return Response.json({ ok: true }, { status: 201 })
+  return Response.json({ ok: true, saved: true }, { status: 201 })
 }

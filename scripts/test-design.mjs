@@ -116,8 +116,20 @@ export async function runDesignChecks({ request, headers }) {
     (await send(body, { Origin: 'https://unrelated.example' })).status,
     403,
   )
-  assert.equal((await send({ ...body, website: 'spam' })).status, 200)
-  assert.equal((await send(body)).status, 201)
+  const honeypot = await send({ ...body, website: 'spam' })
+  assert.equal(honeypot.status, 200)
+  assert.notEqual(
+    (await honeypot.json()).saved,
+    true,
+    'honeypot cannot trigger saved-lead goal',
+  )
+  const accepted = await send(body)
+  assert.equal(accepted.status, 201)
+  assert.equal(
+    (await accepted.json()).saved,
+    true,
+    'goal requires confirmed persistence',
+  )
   assert.equal((await send(body)).status, 200, 'retry is idempotent')
   assert.equal((await request('/api/leads')).status, 403)
   const saved = await (
