@@ -27,7 +27,8 @@
     "test:seo:unit": "node --experimental-strip-types scripts/test-seo-unit.mjs",
     "seo:audit": "node scripts/seo-audit.mjs",
     "test:seo:indexnow": "tsx scripts/test-indexnow.ts",
-    "test:seo:production": "node scripts/test-seo-production.mjs"
+    "test:seo:production": "node scripts/test-seo-production.mjs",
+    "test:cases:migration": "tsx scripts/test-case-url-migration.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

@@ -5,6 +5,7 @@ import {
   preventReferencedDeletion,
   refreshRelatedURLs,
   validateParent,
+  validateCaseCategoryPath,
 } from '../hooks/taxonomy'
 import { relationID } from '../lib/cms/types'
 
@@ -24,7 +25,10 @@ const taxonomy = (
     delete: adminOnly,
   },
   hooks: {
-    beforeChange: parent ? [validateParent] : [],
+    beforeChange: [
+      ...(parent ? [validateParent] : []),
+      ...(slug === 'case-categories' ? [validateCaseCategoryPath] : []),
+    ],
     beforeDelete: [preventReferencedDeletion],
     afterChange: [refreshRelatedURLs],
   },
@@ -36,7 +40,12 @@ const taxonomy = (
       required: true,
       localized: true,
     },
-    { ...slugField(['page']), unique: true },
+    {
+      ...slugField(
+        slug === 'case-categories' ? ['page', 'category'] : ['page'],
+      ),
+      unique: true,
+    },
     {
       name: 'description',
       label: 'Описание',
@@ -47,7 +56,10 @@ const taxonomy = (
       ? [
           {
             name: 'parent',
-            label: 'Родительское направление',
+            label:
+              slug === 'case-categories'
+                ? 'Родительская категория'
+                : 'Родительское направление',
             type: 'relationship',
             relationTo: slug,
           } as const,

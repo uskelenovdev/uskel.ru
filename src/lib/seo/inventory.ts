@@ -161,7 +161,7 @@ export const getInventory = unstable_cache(
       )
     for (const d of rows.get('case-categories') || [])
       add(
-        `/cases/category/${d.slug}`,
+        `/cases/${d.slug}`,
         'cases',
         cases.filter((x) => relationID(x.category) === d.id),
         d,

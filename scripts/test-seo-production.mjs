@@ -95,6 +95,84 @@ export async function runProductionSEOChecks({ request, headers }) {
   )
   await request(`/api/posts/${post.id}`, { method: 'DELETE', headers })
   await request(`/api/content-types/${type.id}`, { method: 'DELETE', headers })
+  const categoryResponse = await request(
+    '/api/case-categories',
+    json({
+      title: 'Проверенная категория ' + id,
+      slug: 'verified-cases-' + id,
+      seo: { indexReady: true },
+    }),
+  )
+  assert.equal(categoryResponse.status, 201)
+  const category = (await categoryResponse.json()).doc
+  const caseResponse = await request(
+    '/api/cases',
+    json({
+      title: 'Проверенный кейс ' + id,
+      slug: 'verified-project-' + id,
+      category: category.id,
+      enabledLocales: ['ru', 'en'],
+      seo: { indexReady: true },
+      _status: 'published',
+    }),
+  )
+  assert.equal(caseResponse.status, 201)
+  const project = (await caseResponse.json()).doc
+  assert.equal(project.url, `/cases/${category.slug}/${project.slug}`)
+  for (const [collection, doc, title] of [
+    ['case-categories', category, 'Verified category'],
+    ['cases', project, 'Verified project'],
+  ]) {
+    assert.equal(
+      (
+        await request(`/api/${collection}/${doc.id}?locale=en`, {
+          ...json({
+            title,
+            ...(collection === 'cases' ? { _status: 'published' } : {}),
+          }),
+          method: 'PATCH',
+        })
+      ).status,
+      200,
+    )
+  }
+  for (const prefix of ['', '/en']) {
+    const html = await (await request(prefix + project.url + '/')).text()
+    assert.ok(
+      html.includes(
+        `rel="canonical" href="https://uskel.ru${prefix}${project.url}/"`,
+      ),
+    )
+    assert.ok(
+      html.includes(`https://uskel.ru/en${project.url}/`),
+      'translated case hreflang',
+    )
+    assert.ok(
+      html.includes(`${prefix}/cases/${category.slug}/`),
+      'category breadcrumb',
+    )
+    const sitemap = await (
+      await request(`/sitemaps/${prefix ? 'en' : 'ru'}-cases.xml`)
+    ).text()
+    assert.ok(sitemap.includes(`https://uskel.ru${prefix}${project.url}/`))
+    assert.ok(
+      sitemap.includes(`https://uskel.ru${prefix}/cases/${category.slug}/`),
+    )
+    assert.ok(!sitemap.includes('/cases/category/'))
+    assert.ok(
+      !sitemap.includes(
+        `<loc>https://uskel.ru${prefix}/cases/${project.slug}/</loc>`,
+      ),
+    )
+  }
+  await request(`/api/cases/${project.id}`, { method: 'DELETE', headers })
+  await request(`/api/case-categories/${category.id}`, {
+    method: 'DELETE',
+    headers,
+  })
+  console.log(
+    'PASS production case category/detail canonical, RU/EN hreflang, breadcrumbs and sitemap; obsolete URL forms excluded',
+  )
   console.log(
     'PASS production SEO: ready RU/EN index/follow, own canonical/hreflang, sitemap inclusion, tracking canonical and noIndex exclusion; local test host only',
   )

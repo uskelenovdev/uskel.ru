@@ -54,7 +54,7 @@ export function ProjectCard({
 }) {
   return (
     <article className={`project-card ${featured ? 'featured' : ''}`}>
-      <a href={localizedPath(project.url || `/cases/${project.slug}`, locale)}>
+      <a href={localizedPath(project.url || '/cases', locale)}>
         <div className="project-caption">
           <span>
             <Image

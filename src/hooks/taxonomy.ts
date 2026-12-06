@@ -5,6 +5,7 @@ import {
   type CollectionAfterChangeHook,
   type CollectionBeforeDeleteHook,
   type CollectionSlug,
+  type PayloadRequest,
 } from 'payload'
 import { relationID } from '../lib/cms/types'
 import { invalidateContent } from './content'
@@ -54,7 +55,20 @@ export const refreshRelatedURLs: CollectionAfterChangeHook = async ({
       'content-types': { collection: 'posts', field: 'contentType' },
       'blog-categories': { collection: 'posts', field: 'category' },
       'service-directions': { collection: 'services', field: 'direction' },
+      'case-categories': { collection: 'cases', field: 'category' },
     }
+  if (collection.slug === 'case-categories' && doc.slug !== previousDoc.slug) {
+    await saveCaseArchiveRedirect(
+      req,
+      `/cases/${previousDoc.slug}`,
+      `/cases/${doc.slug}`,
+    )
+    await saveCaseArchiveRedirect(
+      req,
+      `/cases/category/${previousDoc.slug}`,
+      `/cases/${doc.slug}`,
+    )
+  }
   const source = sources[collection.slug]
   if (source) {
     const related = await req.payload.find({
@@ -132,4 +146,63 @@ export const preventReferencedDeletion: CollectionBeforeDeleteHook = async ({
       )
   }
   invalidateContent()
+}
+
+// Archive paths must not shadow historical case URLs or editorial redirects.
+export const validateCaseCategoryPath: CollectionBeforeChangeHook = async ({
+  data,
+  originalDoc,
+  req,
+}) => {
+  const slug = data.slug ?? originalDoc?.slug
+  if (!slug || slug === originalDoc?.slug) return data
+  const path = `/cases/${slug}`
+  const [cases, redirects] = await Promise.all([
+    req.payload.find({
+      collection: 'cases',
+      where: { url: { equals: path } },
+      draft: true,
+      limit: 1,
+      depth: 0,
+      req,
+    }),
+    req.payload.find({
+      collection: 'redirects',
+      where: { from: { equals: path } },
+      limit: 1,
+      depth: 0,
+      req,
+    }),
+  ])
+  if (cases.totalDocs || redirects.totalDocs)
+    throw new APIError(
+      'Адрес категории занят старым URL кейса или перенаправлением. Выберите другой slug.',
+      400,
+    )
+  return data
+}
+async function saveCaseArchiveRedirect(
+  req: PayloadRequest,
+  from: string,
+  to: string,
+) {
+  const found = await req.payload.find({
+    collection: 'redirects',
+    where: { from: { equals: from } },
+    limit: 1,
+    req,
+  })
+  if (found.docs[0])
+    await req.payload.update({
+      collection: 'redirects',
+      id: found.docs[0].id,
+      data: { to },
+      req,
+    })
+  else
+    await req.payload.create({
+      collection: 'redirects',
+      data: { from, to },
+      req,
+    })
 }

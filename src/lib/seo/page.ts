@@ -57,7 +57,7 @@ export async function breadcrumbs(
     if (!node) break
     const ancestorPath =
       kind === 'case-categories'
-        ? `/cases/category/${node.slug}`
+        ? `/cases/${node.slug}`
         : `/services/${node.slug}`
     if (!result.some((c) => c.path === ancestorPath))
       ancestors.unshift({ title: node.title, path: ancestorPath })

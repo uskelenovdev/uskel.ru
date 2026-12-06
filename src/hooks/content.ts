@@ -46,7 +46,34 @@ export const buildContentURL =
     const publishing = merged._status === 'published'
     if (collection === 'pages')
       url = merged.slug === 'home' ? '/' : `/${merged.slug}`
-    if (collection === 'cases') url = `/cases/${merged.slug}`
+    if (collection === 'cases') {
+      const id = relationID(merged.category)
+      if (id) {
+        const category = await req.payload.findByID({
+          collection: 'case-categories',
+          id,
+          req,
+          depth: 0,
+        })
+        url = `/cases/${category.slug}/${merged.slug}`
+        const redirect = await req.payload.find({
+          collection: 'redirects',
+          where: { from: { equals: url } },
+          limit: 1,
+          depth: 0,
+          req,
+        })
+        if (redirect.totalDocs)
+          throw new APIError(
+            'Адрес кейса занят историческим перенаправлением. Выберите другой slug.',
+            400,
+          )
+      } else {
+        if (publishing) throw new APIError('Выберите категорию кейса.', 400)
+        data.url = null
+        return data
+      }
+    }
     if (collection === 'services') {
       const id = relationID(merged.direction)
       if (id) {

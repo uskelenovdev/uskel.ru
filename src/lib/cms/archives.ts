@@ -60,9 +60,8 @@ export const getArchive = unstable_cache(
         activeCategory = slug
       }
     } else if (section === 'cases') {
-      if (parts.length > 1 && (parts.length !== 3 || parts[1] !== 'category'))
-        return null
-      const slug = parts[2] || search.category
+      if (parts.length > 2) return null
+      const slug = parts[1] || search.category
       if (slug) {
         const category = await tax('case-categories', slug)
         if (!category) return null

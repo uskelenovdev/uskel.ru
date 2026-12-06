@@ -164,7 +164,130 @@ export async function runCMSChecks({ request, headers, token, user }) {
     },
     { expected: 201 },
   )
-  await html(project.url, 200)
+  assert.equal(project.url, `/cases/${caseCategory.slug}/${project.slug}`)
+  const projectHTML = await html(project.url, 200)
+  assert.ok(
+    projectHTML.includes(`/cases/${caseCategory.slug}/`),
+    'case breadcrumb links to category',
+  )
+  const categoryHTML = await html(`/cases/${caseCategory.slug}/`, 200)
+  assert.ok(
+    categoryHTML.includes(project.url),
+    'archive card links to category case URL',
+  )
+  for (const reserved of ['page', 'category'])
+    await save(
+      'case-categories',
+      { title: 'Reserved', slug: reserved },
+      { expected: 400 },
+    )
+  const renamedCaseCategory = await save(
+    'case-categories',
+    { slug: slug('case-renamed') },
+    { id: caseCategory.id },
+  )
+  const renamedProjectURL = `/cases/${renamedCaseCategory.slug}/${project.slug}`
+  await html(renamedProjectURL, 200)
+  for (const old of [
+    project.url,
+    `/cases/${caseCategory.slug}`,
+    `/cases/category/${caseCategory.slug}`,
+  ]) {
+    const response = await request(old, { redirect: 'manual' })
+    assert.equal(response.status, 301, old)
+    assert.equal(
+      new URL(response.headers.get('location'), 'http://test').pathname,
+      old === project.url
+        ? renamedProjectURL + '/'
+        : `/cases/${renamedCaseCategory.slug}/`,
+    )
+  }
+  const oldArchivePage = await request(
+    `/cases/category/${caseCategory.slug}/page/2?utm_source=case-test`,
+    { redirect: 'manual' },
+  )
+  assert.equal(oldArchivePage.status, 301)
+  const archiveDestination = new URL(
+    oldArchivePage.headers.get('location'),
+    'http://test',
+  )
+  assert.equal(
+    archiveDestination.pathname,
+    `/cases/${renamedCaseCategory.slug}/page/2/`,
+  )
+  assert.equal(archiveDestination.search, '?utm_source=case-test')
+  await save(
+    'case-categories',
+    { title: 'Conflicting', slug: caseCategory.slug },
+    { expected: 400 },
+  )
+  const moveCategory = await save(
+    'case-categories',
+    {
+      title: 'Destination category',
+      slug: slug('case-destination'),
+      parent: renamedCaseCategory.id,
+    },
+    { expected: 201 },
+  )
+  const moved = await save(
+    'cases',
+    { category: moveCategory.id, slug: slug('project-renamed') },
+    { id: project.id },
+  )
+  assert.equal(
+    moved.url,
+    `/cases/${moveCategory.slug}/${moved.slug}`,
+    'selected category determines URL, parent is breadcrumb only',
+  )
+  const movedHTML = await html(moved.url, 200)
+  assert.ok(
+    movedHTML.includes(`/cases/${renamedCaseCategory.slug}/`),
+    'parent category breadcrumb',
+  )
+  const chained = await request(project.url, { redirect: 'manual' })
+  assert.equal(chained.status, 301)
+  assert.equal(
+    new URL(chained.headers.get('location'), 'http://test').pathname,
+    moved.url + '/',
+    'old case redirects in one hop after multiple moves',
+  )
+  await save(
+    'cases',
+    { category: null, _status: 'published' },
+    { id: project.id, expected: 400 },
+  )
+  await html(`/cases/${caseCategory.slug}/${moved.slug}`, 404)
+  await save(
+    'cases',
+    {
+      title: 'Conflicting historical case',
+      slug: project.slug,
+      category: renamedCaseCategory.id,
+      _status: 'published',
+      enabledLocales: ['ru'],
+    },
+    { expected: 400 },
+  )
+  await save(
+    'cases',
+    { title: 'CASE PENDING DRAFT', _status: 'draft' },
+    { id: moved.id, query: '?draft=true' },
+  )
+  await save(
+    'case-categories',
+    { slug: slug('blocked-case-category') },
+    { id: moveCategory.id, expected: 400 },
+  )
+  assert.ok(!(await html(moved.url, 200)).includes('CASE PENDING DRAFT'))
+  await save(
+    'cases',
+    { title: 'Project', _status: 'published' },
+    { id: moved.id },
+  )
+  console.log(
+    'PASS category case URLs, archives, reserved/conflicting slugs, parent breadcrumbs and single-hop 301 after category/slug changes',
+  )
   console.log(
     'PASS independent case/service categories and parent cycle validation',
   )

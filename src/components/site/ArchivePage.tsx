@@ -20,7 +20,7 @@ export async function ArchivePage({
   const pageHref = (page: number) => {
     const query = new URLSearchParams()
     if (model.q) query.set('q', model.q)
-    if (model.activeCategory && model.section !== 'blog')
+    if (model.activeCategory && path === root && model.section !== 'blog')
       query.set(
         model.section === 'services' ? 'direction' : 'category',
         model.activeCategory,
@@ -35,7 +35,7 @@ export async function ArchivePage({
     model.section === 'services'
       ? `/services/${slug}`
       : model.section === 'cases'
-        ? `/cases/category/${slug}`
+        ? `/cases/${slug}`
         : `/blog/${model.activeTypeSlug}/${slug}`
   const other = locale === 'ru' ? 'en' : 'ru'
   return (
