@@ -12,3 +12,4 @@ next-env.d.ts
 *.log
 # Existing standalone prototype is kept locally, outside the new application.
 uskel-kota-hero/
+media/
