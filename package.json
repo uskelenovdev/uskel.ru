@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.22.3 <25", "npm": ">=11 <12" },
+  "engines": {
+    "node": ">=24.22.3 <25",
+    "npm": ">=11 <12"
+  },
   "scripts": {
     "setup:local": "node scripts/setup-local.mjs",
     "db:up": "docker compose up -d --wait postgres",
@@ -19,6 +22,7 @@
     "test:smoke": "node scripts/smoke.mjs",
     "jobs:work": "node --env-file-if-exists=.env scripts/jobs-worker.mjs",
     "seed:cms": "payload run scripts/seed-cms.ts",
+    "seed:design": "payload run scripts/seed-design.ts",
     "check": "npm run lint && npm run typecheck"
   },
   "dependencies": {
@@ -32,12 +36,14 @@
     "payload": "3.94.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "three": "0.161.0"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.2.3",
+    "@types/three": "0.161.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
     "typescript": "5.9.3"
@@ -45,6 +51,8 @@
   "overrides": {
     "happy-dom": "21.0.4",
     "dompurify": "3.5.1",
-    "@esbuild-kit/core-utils": { "esbuild": "0.25.12" }
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
   }
 }

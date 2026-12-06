@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="193.599" height="193.598" viewBox="0 0 193.599 193.598" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 109">
+<circle id="Ellipse 5" cx="96.7998" cy="96.7987" r="96.2987" stroke="#FE5409"/>
+<mask id="stroke0_0_9" fill="white">
+<path d="M193.597 96.7984C193.597 115.827 150.259 131.252 96.7987 131.252C43.3383 131.252 0 115.827 0 96.7984C0 77.7701 43.3383 62.3447 96.7987 62.3447C150.259 62.3447 193.597 77.7701 193.597 96.7984Z"/>
+</mask>
+<ellipse id="Ellipse 6" cx="96.7987" cy="96.7984" rx="96.7987" ry="34.4538" stroke-width="2" stroke="#FE5409" mask="url(#stroke0_0_9)"/>
+<mask id="stroke1_0_9" fill="white">
+<path d="M96.7994 0.00074863C128.513 0.00074863 154.222 43.339 154.222 96.7995C154.222 150.26 128.513 193.598 96.7994 193.598C65.0856 193.598 39.3764 150.26 39.3764 96.7995C39.3764 43.339 65.0856 0.00074863 96.7994 0.00074863Z"/>
+</mask>
+<ellipse id="Ellipse 7" cx="96.7994" cy="96.7995" rx="57.423" ry="96.7987" stroke-width="2" stroke="#FE5409" mask="url(#stroke1_0_9)"/>
+</g>
+</svg>

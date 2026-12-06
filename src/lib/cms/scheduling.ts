@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { APIError, type Endpoint, type PayloadRequest, type Where } from 'payload'
 
 export const jobsToken = () => createHash('sha256').update(`uskel-jobs:${process.env.PAYLOAD_SECRET}`).digest('hex')
-export const hasJobsToken = (req: PayloadRequest) => {
+export const hasJobsToken = (req: Pick<PayloadRequest, 'headers'>) => {
   const supplied = req.headers.get('authorization')?.replace(/^Bearer /, '') || ''
   const expected = jobsToken()
   const buffer = Buffer.from(supplied)

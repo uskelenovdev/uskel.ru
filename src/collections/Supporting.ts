@@ -67,6 +67,7 @@ export const Leads: CollectionConfig = {
   access: { create: adminOnly, read: adminOnly, update: adminOnly, delete: adminOnly },
   fields: [
     { name: 'name', label: 'Имя', type: 'text', required: true },
+    { name: 'submissionID', label: 'Идентификатор отправки', type: 'text', unique: true, admin: { readOnly: true } },
     { name: 'phone', label: 'Телефон', type: 'text' }, { name: 'email', label: 'Email', type: 'email' },
     { name: 'message', label: 'Сообщение', type: 'textarea' }, { name: 'source', label: 'Страница', type: 'text' },
     { name: 'utm', label: 'Рекламные метки', type: 'group', fields: ['source', 'medium', 'campaign', 'term', 'content'].map(name => ({ name, type: 'text' })) },

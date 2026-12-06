@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="59" height="59" viewBox="0 0 59 59" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 8">
+<mask id="stroke0_0_22" fill="white">
+<path d="M59 10.5C59 16.299 45.7924 21 29.5 21C13.2076 21 0 16.299 0 10.5C0 4.70101 13.2076 0 29.5 0C45.7924 0 59 4.70101 59 10.5Z"/>
+</mask>
+<ellipse id="Ellipse 6" cx="29.5" cy="10.5" rx="29.5" ry="10.5" stroke-width="2" stroke="white" mask="url(#stroke0_0_22)"/>
+<mask id="stroke1_0_22" fill="white">
+<path d="M59 21.5C59 27.299 45.7924 32 29.5 32C13.2076 32 0 27.299 0 21.5C0 15.701 13.2076 11 29.5 11C45.7924 11 59 15.701 59 21.5Z"/>
+</mask>
+<ellipse id="Ellipse 6_2" cx="29.5" cy="21.5" rx="29.5" ry="10.5" stroke-width="2" stroke="white" mask="url(#stroke1_0_22)"/>
+<mask id="stroke2_0_22" fill="white">
+<path d="M59 35.5C59 41.299 45.7924 46 29.5 46C13.2076 46 0 41.299 0 35.5C0 29.701 13.2076 25 29.5 25C45.7924 25 59 29.701 59 35.5Z"/>
+</mask>
+<ellipse id="Ellipse 6_3" cx="29.5" cy="35.5" rx="29.5" ry="10.5" stroke-width="2" stroke="white" mask="url(#stroke2_0_22)"/>
+<mask id="stroke3_0_22" fill="white">
+<path d="M59 48.5C59 54.299 45.7924 59 29.5 59C13.2076 59 0 54.299 0 48.5C0 42.701 13.2076 38 29.5 38C45.7924 38 59 42.701 59 48.5Z"/>
+</mask>
+<ellipse id="Ellipse 6_4" cx="29.5" cy="48.5" rx="29.5" ry="10.5" stroke-width="2" stroke="white" mask="url(#stroke3_0_22)"/>
+</g>
+</svg>

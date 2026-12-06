@@ -161,6 +161,90 @@ export interface Page {
   layout?:
     | (
         | {
+            lines: {
+              accent?: string | null;
+              text: string;
+              id?: string | null;
+            }[];
+            title: string;
+            description?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyHero';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            items?:
+              | {
+                  text: string;
+                  highlight?: string | null;
+                  icon?: ('direct' | 'design' | 'development' | 'experience' | 'products' | 'process') | null;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyIntro';
+          }
+        | {
+            heading: string;
+            items?: (number | Service)[] | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'serviceCatalog';
+          }
+        | {
+            heading: string;
+            introTitle?: string | null;
+            description?: string | null;
+            items?: (number | Case)[] | null;
+            moreLabel?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'caseShowcase';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'benefits';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            nameLabel: string;
+            phoneLabel: string;
+            messageLabel: string;
+            submitLabel: string;
+            successMessage: string;
+            consentLabel: string;
+            privacyLink: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactPanel';
+          }
+        | {
             eyebrow?: string | null;
             heading: string;
             description?: string | null;
@@ -331,6 +415,90 @@ export interface Service {
   layout?:
     | (
         | {
+            lines: {
+              accent?: string | null;
+              text: string;
+              id?: string | null;
+            }[];
+            title: string;
+            description?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyHero';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            items?:
+              | {
+                  text: string;
+                  highlight?: string | null;
+                  icon?: ('direct' | 'design' | 'development' | 'experience' | 'products' | 'process') | null;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyIntro';
+          }
+        | {
+            heading: string;
+            items?: (number | Service)[] | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'serviceCatalog';
+          }
+        | {
+            heading: string;
+            introTitle?: string | null;
+            description?: string | null;
+            items?: (number | Case)[] | null;
+            moreLabel?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'caseShowcase';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'benefits';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            nameLabel: string;
+            phoneLabel: string;
+            messageLabel: string;
+            submitLabel: string;
+            successMessage: string;
+            consentLabel: string;
+            privacyLink: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactPanel';
+          }
+        | {
             eyebrow?: string | null;
             heading: string;
             description?: string | null;
@@ -472,6 +640,90 @@ export interface Case {
   layout?:
     | (
         | {
+            lines: {
+              accent?: string | null;
+              text: string;
+              id?: string | null;
+            }[];
+            title: string;
+            description?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyHero';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            items?:
+              | {
+                  text: string;
+                  highlight?: string | null;
+                  icon?: ('direct' | 'design' | 'development' | 'experience' | 'products' | 'process') | null;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyIntro';
+          }
+        | {
+            heading: string;
+            items?: (number | Service)[] | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'serviceCatalog';
+          }
+        | {
+            heading: string;
+            introTitle?: string | null;
+            description?: string | null;
+            items?: (number | Case)[] | null;
+            moreLabel?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'caseShowcase';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'benefits';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            nameLabel: string;
+            phoneLabel: string;
+            messageLabel: string;
+            submitLabel: string;
+            successMessage: string;
+            consentLabel: string;
+            privacyLink: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactPanel';
+          }
+        | {
             eyebrow?: string | null;
             heading: string;
             description?: string | null;
@@ -607,6 +859,90 @@ export interface SharedSection {
   enabledLocales: ('ru' | 'en')[];
   layout?:
     | (
+        | {
+            lines: {
+              accent?: string | null;
+              text: string;
+              id?: string | null;
+            }[];
+            title: string;
+            description?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyHero';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            items?:
+              | {
+                  text: string;
+                  highlight?: string | null;
+                  icon?: ('direct' | 'design' | 'development' | 'experience' | 'products' | 'process') | null;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyIntro';
+          }
+        | {
+            heading: string;
+            items?: (number | Service)[] | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'serviceCatalog';
+          }
+        | {
+            heading: string;
+            introTitle?: string | null;
+            description?: string | null;
+            items?: (number | Case)[] | null;
+            moreLabel?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'caseShowcase';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'benefits';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            nameLabel: string;
+            phoneLabel: string;
+            messageLabel: string;
+            submitLabel: string;
+            successMessage: string;
+            consentLabel: string;
+            privacyLink: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactPanel';
+          }
         | {
             eyebrow?: string | null;
             heading: string;
@@ -821,6 +1157,90 @@ export interface Post {
   cover?: (number | null) | Media;
   layout?:
     | (
+        | {
+            lines: {
+              accent?: string | null;
+              text: string;
+              id?: string | null;
+            }[];
+            title: string;
+            description?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyHero';
+          }
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            items?:
+              | {
+                  text: string;
+                  highlight?: string | null;
+                  icon?: ('direct' | 'design' | 'development' | 'experience' | 'products' | 'process') | null;
+                  image?: (number | null) | Media;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'agencyIntro';
+          }
+        | {
+            heading: string;
+            items?: (number | Service)[] | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'serviceCatalog';
+          }
+        | {
+            heading: string;
+            introTitle?: string | null;
+            description?: string | null;
+            items?: (number | Case)[] | null;
+            moreLabel?: string | null;
+            link: {
+              label: string;
+              href: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'caseShowcase';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'benefits';
+          }
+        | {
+            heading: string;
+            description?: string | null;
+            nameLabel: string;
+            phoneLabel: string;
+            messageLabel: string;
+            submitLabel: string;
+            successMessage: string;
+            consentLabel: string;
+            privacyLink: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactPanel';
+          }
         | {
             eyebrow?: string | null;
             heading: string;
@@ -1047,6 +1467,7 @@ export interface Tag {
 export interface Lead {
   id: number;
   name: string;
+  submissionID?: string | null;
   phone?: string | null;
   email?: string | null;
   message?: string | null;
@@ -1338,6 +1759,104 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        agencyHero?:
+          | T
+          | {
+              lines?:
+                | T
+                | {
+                    accent?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              title?: T;
+              description?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        agencyIntro?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    highlight?: T;
+                    icon?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        serviceCatalog?:
+          | T
+          | {
+              heading?: T;
+              items?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        caseShowcase?:
+          | T
+          | {
+              heading?: T;
+              introTitle?: T;
+              description?: T;
+              items?: T;
+              moreLabel?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        benefits?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        contactPanel?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              nameLabel?: T;
+              phoneLabel?: T;
+              messageLabel?: T;
+              submitLabel?: T;
+              successMessage?: T;
+              consentLabel?: T;
+              privacyLink?: T;
+              id?: T;
+              blockName?: T;
+            };
         hero?:
           | T
           | {
@@ -1462,6 +1981,104 @@ export interface ServicesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        agencyHero?:
+          | T
+          | {
+              lines?:
+                | T
+                | {
+                    accent?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              title?: T;
+              description?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        agencyIntro?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    highlight?: T;
+                    icon?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        serviceCatalog?:
+          | T
+          | {
+              heading?: T;
+              items?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        caseShowcase?:
+          | T
+          | {
+              heading?: T;
+              introTitle?: T;
+              description?: T;
+              items?: T;
+              moreLabel?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        benefits?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        contactPanel?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              nameLabel?: T;
+              phoneLabel?: T;
+              messageLabel?: T;
+              submitLabel?: T;
+              successMessage?: T;
+              consentLabel?: T;
+              privacyLink?: T;
+              id?: T;
+              blockName?: T;
+            };
         hero?:
           | T
           | {
@@ -1587,6 +2204,104 @@ export interface CasesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        agencyHero?:
+          | T
+          | {
+              lines?:
+                | T
+                | {
+                    accent?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              title?: T;
+              description?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        agencyIntro?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    highlight?: T;
+                    icon?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        serviceCatalog?:
+          | T
+          | {
+              heading?: T;
+              items?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        caseShowcase?:
+          | T
+          | {
+              heading?: T;
+              introTitle?: T;
+              description?: T;
+              items?: T;
+              moreLabel?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        benefits?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        contactPanel?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              nameLabel?: T;
+              phoneLabel?: T;
+              messageLabel?: T;
+              submitLabel?: T;
+              successMessage?: T;
+              consentLabel?: T;
+              privacyLink?: T;
+              id?: T;
+              blockName?: T;
+            };
         hero?:
           | T
           | {
@@ -1714,6 +2429,104 @@ export interface PostsSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        agencyHero?:
+          | T
+          | {
+              lines?:
+                | T
+                | {
+                    accent?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              title?: T;
+              description?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        agencyIntro?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    highlight?: T;
+                    icon?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        serviceCatalog?:
+          | T
+          | {
+              heading?: T;
+              items?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        caseShowcase?:
+          | T
+          | {
+              heading?: T;
+              introTitle?: T;
+              description?: T;
+              items?: T;
+              moreLabel?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        benefits?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        contactPanel?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              nameLabel?: T;
+              phoneLabel?: T;
+              messageLabel?: T;
+              submitLabel?: T;
+              successMessage?: T;
+              consentLabel?: T;
+              privacyLink?: T;
+              id?: T;
+              blockName?: T;
+            };
         hero?:
           | T
           | {
@@ -1998,6 +2811,104 @@ export interface SharedSectionsSelect<T extends boolean = true> {
   layout?:
     | T
     | {
+        agencyHero?:
+          | T
+          | {
+              lines?:
+                | T
+                | {
+                    accent?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              title?: T;
+              description?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        agencyIntro?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    highlight?: T;
+                    icon?: T;
+                    image?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        serviceCatalog?:
+          | T
+          | {
+              heading?: T;
+              items?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        caseShowcase?:
+          | T
+          | {
+              heading?: T;
+              introTitle?: T;
+              description?: T;
+              items?: T;
+              moreLabel?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        benefits?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        contactPanel?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              nameLabel?: T;
+              phoneLabel?: T;
+              messageLabel?: T;
+              submitLabel?: T;
+              successMessage?: T;
+              consentLabel?: T;
+              privacyLink?: T;
+              id?: T;
+              blockName?: T;
+            };
         hero?:
           | T
           | {
@@ -2149,6 +3060,7 @@ export interface FootersSelect<T extends boolean = true> {
  */
 export interface LeadsSelect<T extends boolean = true> {
   name?: T;
+  submissionID?: T;
   phone?: T;
   email?: T;
   message?: T;
@@ -2257,6 +3169,7 @@ export interface SiteSetting {
   description?: string | null;
   phone?: string | null;
   email?: string | null;
+  telegram?: string | null;
   defaultHeader?: (number | null) | Header;
   defaultFooter?: (number | null) | Footer;
   sections?: {
@@ -2269,6 +3182,8 @@ export interface SiteSetting {
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
       footer?: (number | null) | Footer;
+      heading?: string | null;
+      description?: string | null;
     };
     services?: {
       /**
@@ -2279,6 +3194,8 @@ export interface SiteSetting {
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
       footer?: (number | null) | Footer;
+      heading?: string | null;
+      description?: string | null;
     };
     cases?: {
       /**
@@ -2289,6 +3206,8 @@ export interface SiteSetting {
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
       footer?: (number | null) | Footer;
+      heading?: string | null;
+      description?: string | null;
     };
     blog?: {
       /**
@@ -2299,6 +3218,10 @@ export interface SiteSetting {
        * Оставьте пустым для наследования настроек раздела или сайта.
        */
       footer?: (number | null) | Footer;
+      heading?: string | null;
+      description?: string | null;
+      authorsHeading?: string | null;
+      tagsHeading?: string | null;
     };
   };
   updatedAt?: string | null;
@@ -2313,6 +3236,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   description?: T;
   phone?: T;
   email?: T;
+  telegram?: T;
   defaultHeader?: T;
   defaultFooter?: T;
   sections?:
@@ -2323,24 +3247,34 @@ export interface SiteSettingsSelect<T extends boolean = true> {
           | {
               header?: T;
               footer?: T;
+              heading?: T;
+              description?: T;
             };
         services?:
           | T
           | {
               header?: T;
               footer?: T;
+              heading?: T;
+              description?: T;
             };
         cases?:
           | T
           | {
               header?: T;
               footer?: T;
+              heading?: T;
+              description?: T;
             };
         blog?:
           | T
           | {
               header?: T;
               footer?: T;
+              heading?: T;
+              description?: T;
+              authorsHeading?: T;
+              tagsHeading?: T;
             };
       };
   updatedAt?: T;

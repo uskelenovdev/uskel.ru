@@ -3,6 +3,7 @@ import { getPayload, type TypedUser } from 'payload'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Page, Media } from '../../payload-types'
 import { relationID, safeHref, localizedPath, type Locale } from '../../lib/cms/types'
+import { AgencyBlocks } from '../site/AgencyBlocks'
 
 type LayoutBlock = NonNullable<Page['layout']>[number]
 
@@ -22,11 +23,12 @@ export async function FileView({ file, caption, locale }: { file: number | Media
   </figure>
 }
 
-export async function Blocks({ blocks, locale, user }: { blocks?: LayoutBlock[] | null; locale: Locale; user?: TypedUser | null }) {
+export async function Blocks({ blocks, locale, user, home = false }: { blocks?: LayoutBlock[] | null; locale: Locale; user?: TypedUser | null; home?: boolean }) {
   const payload = await getPayload({ config })
   return <>{await Promise.all((blocks || []).map(async (block, index) => {
     const key = block.id || String(index)
     switch (block.blockType) {
+      case 'agencyHero': case 'agencyIntro': case 'serviceCatalog': case 'caseShowcase': case 'benefits': case 'contactPanel': return <AgencyBlocks block={block} locale={locale} user={user} mainHeading={home && index === blocks?.findIndex(item => item.blockType === 'agencyHero')} key={key} />
       case 'hero': return <section className="cms-section cms-hero" key={key}>
         {block.eyebrow && <p className="eyebrow">{block.eyebrow}</p>}<h2>{block.heading}</h2><p>{block.description}</p>
         {block.image && <FileView file={block.image} locale={locale} />}

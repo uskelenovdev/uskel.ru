@@ -1,11 +1,15 @@
 import config from '@payload-config'
 import { getPayload, type TypedUser } from 'payload'
 import { draftMode, headers } from 'next/headers'
-import { getSettings, getPublicDocument, loadDocument } from '../../lib/cms/queries'
-import { relationID, safeHref, localizedPath, type Locale, type ContentCollection } from '../../lib/cms/types'
-import type { Header, Footer } from '../../payload-types'
+import { getPublicDocument, loadDocument } from '../../lib/cms/queries'
+import {
+  relationID,
+  localizedPath,
+  type Locale,
+  type ContentCollection,
+} from '../../lib/cms/types'
 import { Blocks, FileView } from './Blocks'
-
+import { SiteFrame } from '../site/SiteFrame'
 export async function getRouteContent(path: string, locale: Locale) {
   const draft = await draftMode()
   if (draft.isEnabled) {
@@ -15,37 +19,147 @@ export async function getRouteContent(path: string, locale: Locale) {
   }
   return { result: await getPublicDocument(path, locale), user: null }
 }
-
-export async function ContentPage({ result, locale, user }: {
-  result: NonNullable<Awaited<ReturnType<typeof loadDocument>>>; locale: Locale; user?: TypedUser | null
+export async function ContentPage({
+  result,
+  locale,
+  user,
+}: {
+  result: NonNullable<Awaited<ReturnType<typeof loadDocument>>>
+  locale: Locale
+  user?: TypedUser | null
 }) {
   const { doc, collection } = result
-  const payload = await getPayload({ config })
-  const settings = await getSettings(locale)
-  const sectionName: Record<ContentCollection, 'pages' | 'services' | 'cases' | 'blog'> = { pages: 'pages', services: 'services', cases: 'cases', posts: 'blog' }
-  const section = settings.sections?.[sectionName[collection]]
-  const headerID = relationID(doc.header) ?? relationID(section?.header) ?? relationID(settings.defaultHeader)
-  const footerID = relationID(doc.footer) ?? relationID(section?.footer) ?? relationID(settings.defaultFooter)
-  const header: Header | null = headerID ? await payload.findByID({ collection: 'headers', id: headerID, locale, fallbackLocale: false, overrideAccess: false }) : null
-  const footer: Footer | null = footerID ? await payload.findByID({ collection: 'footers', id: footerID, locale, fallbackLocale: false, overrideAccess: false }) : null
+  const sectionName: Record<
+    ContentCollection,
+    'pages' | 'services' | 'cases' | 'blog'
+  > = { pages: 'pages', services: 'services', cases: 'cases', posts: 'blog' }
   const otherLocale = locale === 'ru' ? 'en' : 'ru'
-  const translation = doc.enabledLocales?.includes(otherLocale) ? await getPublicDocument(doc.url || '/', otherLocale) : null
-  return <div className="site-shell cms-page">
-    {user && <aside className="preview-banner">{locale === 'ru' ? 'Предпросмотр черновика' : 'Draft preview'}<form method="post" action="/api/preview/exit"><input type="hidden" name="path" value={localizedPath(doc.url || '/', locale)} /><button type="submit">{locale === 'ru' ? 'Выйти' : 'Exit preview'}</button></form></aside>}
-    <header className={`site-header chrome-${header?.variant || 'default'}`} data-header={headerID}>
-      <a className="wordmark" href={localizedPath('/', locale)}>{header?.logo ? <span className="cms-logo"><FileView file={header.logo} locale={locale} /></span> : header?.brand || settings.siteName}</a>
-      {header?.description && <p>{header.description}</p>}
-      <nav aria-label={locale === 'ru' ? 'Меню' : 'Navigation'}>{header?.links?.map((link, i) => <a href={safeHref(link.href)} key={i}>{link.label}</a>)}</nav>
-      {header?.button?.label && header.button.href && <a href={safeHref(header.button.href)}>{header.button.label}</a>}
-      {translation && <a hrefLang={otherLocale} href={localizedPath(doc.url || '/', otherLocale)}>{otherLocale.toUpperCase()}</a>}
-    </header>
-    <main><h1>{doc.title}</h1>{doc.excerpt && <p className="description">{doc.excerpt}</p>}<Blocks blocks={doc.layout} locale={locale} user={user} /></main>
-    <footer className={`site-footer chrome-${footer?.variant || 'default'}`} data-footer={footerID}>
-      <div><strong>{footer?.brand || settings.siteName}</strong>{footer?.description && <p>{footer.description}</p>}{footer?.copyright && <p>{footer.copyright}</p>}</div>
-      <nav aria-label={locale === 'ru' ? 'Ссылки подвала' : 'Footer links'}>{footer?.links?.map((link, i) => <a href={safeHref(link.href)} key={i}>{link.label}</a>)}</nav>
-      {footer?.logo && <span className="cms-logo"><FileView file={footer.logo} locale={locale} /></span>}
-      {footer?.button?.label && footer.button.href && <a href={safeHref(footer.button.href)}>{footer.button.label}</a>}
-      <div>{settings.phone && <a href={`tel:${settings.phone.replace(/[^+\d]/g, '')}`}>{settings.phone}</a>}{settings.email && <a href={`mailto:${settings.email}`}>{settings.email}</a>}</div>
-    </footer>
-  </div>
+  const translation = doc.enabledLocales?.includes(otherLocale)
+    ? await getPublicDocument(doc.url || '/', otherLocale)
+    : null
+  const home = doc.url === '/'
+  const payload = await getPayload({ config })
+  const authorIDs =
+    'authors' in doc
+      ? (doc.authors || [])
+          .map(relationID)
+          .filter((id): id is number => Boolean(id))
+      : []
+  const tagIDs =
+    'tags' in doc
+      ? (doc.tags || [])
+          .map(relationID)
+          .filter((id): id is number => Boolean(id))
+      : []
+  const [authors, tags] = await Promise.all([
+    authorIDs.length
+      ? payload.find({
+          collection: 'authors',
+          where: { id: { in: authorIDs } },
+          locale,
+          fallbackLocale: false,
+          overrideAccess: false,
+          depth: 0,
+          limit: 100,
+        })
+      : null,
+    tagIDs.length
+      ? payload.find({
+          collection: 'tags',
+          where: { id: { in: tagIDs } },
+          locale,
+          fallbackLocale: false,
+          overrideAccess: false,
+          depth: 0,
+          limit: 100,
+        })
+      : null,
+  ])
+  return (
+    <SiteFrame
+      locale={locale}
+      section={sectionName[collection]}
+      header={doc.header}
+      footer={doc.footer}
+      home={home}
+      translation={
+        translation ? localizedPath(doc.url || '/', otherLocale) : undefined
+      }
+    >
+      {user && (
+        <aside className="preview-banner">
+          {locale === 'ru' ? 'Предпросмотр черновика' : 'Draft preview'}
+          <form method="post" action="/api/preview/exit">
+            <input
+              type="hidden"
+              name="path"
+              value={localizedPath(doc.url || '/', locale)}
+            />
+            <button type="submit">
+              {locale === 'ru' ? 'Выйти' : 'Exit preview'}
+            </button>
+          </form>
+        </aside>
+      )}
+      {(!home ||
+        !doc.layout?.some((block) => block.blockType === 'agencyHero')) && (
+        <div className="page-heading">
+          <a
+            className="eyebrow"
+            href={localizedPath(
+              collection === 'posts'
+                ? '/blog'
+                : collection === 'pages'
+                  ? '/'
+                  : `/${collection}`,
+              locale,
+            )}
+          >
+            ← {locale === 'ru' ? 'Назад к разделу' : 'Back to section'}
+          </a>
+          <h1>{doc.title}</h1>
+          {doc.excerpt && <p className="description">{doc.excerpt}</p>}
+          {collection === 'posts' && doc.publishedAt && (
+            <time dateTime={doc.publishedAt}>
+              {new Intl.DateTimeFormat(locale, {
+                dateStyle: 'long',
+                timeZone: 'Europe/Moscow',
+              }).format(new Date(doc.publishedAt))}
+            </time>
+          )}
+          {doc.cover && <FileView file={doc.cover} locale={locale} />}
+        </div>
+      )}
+      {authors?.docs.length || tags?.docs.length ? (
+        <nav
+          className="taxonomy-links"
+          aria-label={locale === 'ru' ? 'Авторы и теги' : 'Authors and tags'}
+        >
+          {authors?.docs
+            .filter((author) => author.title)
+            .map((author) => (
+              <a
+                className="filter-link"
+                href={localizedPath(`/blog/authors/${author.slug}`, locale)}
+                key={`author-${author.id}`}
+              >
+                {author.title}
+              </a>
+            ))}
+          {tags?.docs
+            .filter((tag) => tag.title)
+            .map((tag) => (
+              <a
+                className="filter-link"
+                href={localizedPath(`/blog/tags/${tag.slug}`, locale)}
+                key={`tag-${tag.id}`}
+              >
+                #{tag.title}
+              </a>
+            ))}
+        </nav>
+      ) : null}
+      <Blocks blocks={doc.layout} locale={locale} user={user} home={home} />
+    </SiteFrame>
+  )
 }

@@ -1,8 +1,10 @@
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { Block } from 'payload'
 import { linkFields } from '../fields/common'
+import { agencyBlocks } from './agency'
 
 export const contentBlocks = (): Block[] => [
+  ...agencyBlocks(),
   { slug: 'hero', labels: { singular: 'Первый экран', plural: 'Первые экраны' }, fields: [
     { name: 'eyebrow', label: 'Надзаголовок', type: 'text' },
     { name: 'heading', label: 'Заголовок', type: 'text', required: true },

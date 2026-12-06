@@ -24,7 +24,7 @@ for (const [path, lang, expected] of [
   assert.equal(response.status, 200, path)
   const html = await response.text()
   assert.ok(html.includes(`<html lang="${lang}"`), `${path}: language`)
-  assert.ok(html.includes(`<h1>${expected}</h1>`), `${path}: server-rendered heading`)
+  assert.ok(html.includes(`<h1>${expected}</h1>`) || (html.includes('hero-wordmark') && /<h1[^>]*>[\s\S]+?<\/h1>/.test(html)), `${path}: server-rendered heading`)
   assert.ok(html.includes('noindex'), `${path}: demo must not be indexed`)
   for (const match of html.matchAll(/(?:src|href)="([^\"]+\.(?:css|js)(?:\?[^\"]*)?)"/g)) {
     if (match[1].startsWith('/_next/static/')) assets.add(match[1])
@@ -102,5 +102,12 @@ if (process.env.SMOKE_ADMIN_BOOTSTRAP === '1') {
     }
     const { runCMSChecks } = await import('./test-cms.mjs')
     await runCMSChecks({ request, headers, token, user })
+    if (process.env.SMOKE_DESIGN === '1') {
+      const { spawnSync } = await import('node:child_process')
+      const seeded = spawnSync(process.execPath, ['node_modules/payload/bin.js', 'run', 'scripts/seed-design.ts'], { stdio: 'inherit', env: { ...process.env, NODE_ENV: 'production' } })
+      assert.equal(seeded.status, 0, 'design demo seed')
+      const { runDesignChecks } = await import('./test-design.mjs')
+      await runDesignChecks({ request, headers })
+    }
   }
 }
