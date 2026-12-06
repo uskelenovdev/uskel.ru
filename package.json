@@ -1,0 +1,48 @@
+{
+  "name": "uskel-ru",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.22.3 <25", "npm": ">=11 <12" },
+  "scripts": {
+    "setup:local": "node scripts/setup-local.mjs",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:stop": "docker compose stop postgres",
+    "dev": "next dev --hostname localhost",
+    "build": "next build",
+    "start": "node --env-file-if-exists=.env scripts/start.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "test:smoke": "node scripts/smoke.mjs",
+    "check": "npm run lint && npm run typecheck"
+  },
+  "dependencies": {
+    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/next": "3.94.2",
+    "@payloadcms/richtext-lexical": "3.94.2",
+    "@payloadcms/translations": "3.94.2",
+    "graphql": "16.11.0",
+    "next": "16.4.6",
+    "next-intl": "4.16.3",
+    "payload": "3.94.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "happy-dom": "21.0.4",
+    "dompurify": "3.5.1",
+    "@esbuild-kit/core-utils": { "esbuild": "0.25.12" }
+  }
+}
