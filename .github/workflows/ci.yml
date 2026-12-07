@@ -33,6 +33,11 @@ jobs:
       DATABASE_URI: postgresql://uskel_ci:ci-only-password@127.0.0.1:5432/uskel_ci
       PAYLOAD_SECRET: ci-only-secret-not-for-production-0000000000000000
       NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+      MAIL_ENABLED: 'true'
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: '2526'
+      SMTP_ALLOW_PLAIN: 'true'
+      MAIL_FROM: demo@example.invalid
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,7 +62,7 @@ jobs:
           node scripts/start.mjs > /tmp/uskel-next.log 2>&1 &
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT
-          SMOKE_AUTH_FILE=/tmp/uskel-seo-auth.json SMOKE_WAIT_FOR_SERVER=1 SMOKE_ADMIN_BOOTSTRAP=1 SMOKE_CMS=1 SMOKE_DESIGN=1 npm run test:smoke
+          SMOKE_AUTH_FILE=/tmp/uskel-seo-auth.json SMOKE_WAIT_FOR_SERVER=1 SMOKE_ADMIN_BOOTSTRAP=1 SMOKE_CMS=1 SMOKE_DESIGN=1 SMOKE_STAGE4=1 npm run test:smoke
       - name: Verify indexing-enabled production metadata without external submissions
         env:
           NEXT_PUBLIC_SERVER_URL: https://uskel.ru

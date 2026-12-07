@@ -175,6 +175,10 @@ if (process.env.SMOKE_ADMIN_BOOTSTRAP === '1') {
     }
     const { runCMSChecks } = await import('./test-cms.mjs')
     await runCMSChecks({ request, headers, token, user })
+    if (process.env.SMOKE_STAGE4 === '1') {
+      const { runStage4Checks } = await import('./test-stage4.mjs')
+      await runStage4Checks({ request, headers })
+    }
     if (process.env.SMOKE_DESIGN === '1') {
       const { spawn } = await import('node:child_process')
       // Keep Node's event loop alive so expired HTTP keep-alive sockets are retired
@@ -189,6 +193,10 @@ if (process.env.SMOKE_ADMIN_BOOTSTRAP === '1') {
         seeded.once('exit', resolve)
       })
       assert.equal(code, 0, 'design demo seed')
+      if (process.env.SMOKE_STAGE4 === '1') {
+        const { runStage4SeedChecks } = await import('./test-stage4.mjs')
+        await runStage4SeedChecks({ request, headers })
+      }
       const { runDesignChecks } = await import('./test-design.mjs')
       await runDesignChecks({ request, headers })
       const { runSEOChecks } = await import('./test-seo.mjs')

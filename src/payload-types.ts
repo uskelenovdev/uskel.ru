@@ -76,9 +76,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('ru' | 'en') | ('ru' | 'en')[];
   globals: {
     'site-settings': SiteSetting;
+    'mail-settings': MailSetting;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'mail-settings': MailSettingsSelect<false> | MailSettingsSelect<true>;
   };
   locale: 'ru' | 'en';
   widgets: {
@@ -88,6 +90,7 @@ export interface Config {
   jobs: {
     tasks: {
       indexNow: TaskIndexNow;
+      leadEmail: TaskLeadEmail;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -1541,6 +1544,18 @@ export interface Lead {
   email?: string | null;
   message?: string | null;
   source?: string | null;
+  landingPage?: string | null;
+  referrer?: string | null;
+  consentAt?: string | null;
+  /**
+   * Письма отправляет фоновый обработчик. При сбое заявка остаётся здесь. Для повторной отправки используйте кнопку ниже.
+   */
+  notification?: {
+    status?: ('pending' | 'sent' | 'error') | null;
+    requestedAt?: string | null;
+    sentAt?: string | null;
+    lastError?: string | null;
+  };
   utm?: {
     source?: string | null;
     medium?: string | null;
@@ -1632,7 +1647,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'indexNow' | 'schedulePublish';
+        taskSlug: 'inline' | 'indexNow' | 'leadEmail' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1665,7 +1680,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'indexNow' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'indexNow' | 'leadEmail' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -3176,6 +3191,17 @@ export interface LeadsSelect<T extends boolean = true> {
   email?: T;
   message?: T;
   source?: T;
+  landingPage?: T;
+  referrer?: T;
+  consentAt?: T;
+  notification?:
+    | T
+    | {
+        status?: T;
+        requestedAt?: T;
+        sentAt?: T;
+        lastError?: T;
+      };
   utm?:
     | T
     | {
@@ -3386,6 +3412,21 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-settings".
+ */
+export interface MailSetting {
+  id: number;
+  /**
+   * Должен быть разрешён вашим SMTP-провайдером. Пустое поле использует MAIL_FROM из .env.
+   */
+  fromAddress?: string | null;
+  fromName?: string | null;
+  toAddress: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -3483,6 +3524,18 @@ export interface SiteSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mail-settings_select".
+ */
+export interface MailSettingsSelect<T extends boolean = true> {
+  fromAddress?: T;
+  fromName?: T;
+  toAddress?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -3498,6 +3551,17 @@ export interface CollectionsWidget {
 export interface TaskIndexNow {
   input: {
     eventID: number;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskLeadEmail".
+ */
+export interface TaskLeadEmail {
+  input: {
+    leadID: number;
+    requestedAt: string;
   };
   output?: unknown;
 }

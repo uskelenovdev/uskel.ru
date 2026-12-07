@@ -1,4 +1,5 @@
 'use client'
+import { readAttribution } from './Attribution'
 import { reachGoal } from '../seo/Metrika'
 import { useRef, useState, type FormEvent } from 'react'
 export function ContactForm({
@@ -27,12 +28,7 @@ export function ContactForm({
     submission.current ||= crypto.randomUUID()
     setState('pending')
     try {
-      const utm = Object.fromEntries(
-        ['source', 'medium', 'campaign', 'term', 'content'].map((key) => [
-          key,
-          new URLSearchParams(location.search).get(`utm_${key}`) || '',
-        ]),
-      )
+      const attribution = readAttribution()
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -40,7 +36,7 @@ export function ContactForm({
           ...Object.fromEntries(data),
           submissionID: submission.current,
           source: location.pathname,
-          utm,
+          ...attribution,
         }),
       })
       if (!response.ok) throw new Error('Rejected')

@@ -1,6 +1,11 @@
 import { getPayload, type CollectionSlug, type Where } from 'payload'
 import config from '../src/payload.config'
 import { jobsToken } from '../src/lib/cms/scheduling'
+if (
+  process.env.DEPLOYMENT_ENV === 'production' ||
+  process.env.SITE_INDEXING === 'true'
+)
+  throw new Error('Demo seeding is forbidden in indexing-enabled production')
 const payload = await getPayload({ config })
 const ids = new Map<string, number>()
 async function ensure(
@@ -803,55 +808,64 @@ try {
             id: settings.sections.blog.header,
           })
         : null
-    await payload.updateGlobal({
-      slug: 'site-settings',
-      locale,
-      data: {
-        phone: settings.phone || '+7 (993) 440-46-00',
-        email: settings.email || 'info@usk-dev.ru',
-        telegram: settings.telegram || 'https://t.me/uskelenovru',
-        defaultHeader:
-          !settings.defaultHeader || oldHeader?.title === 'Основная — демо'
-            ? header.id
-            : settings.defaultHeader,
-        defaultFooter:
-          !settings.defaultFooter || oldFooter?.title === 'Основной — демо'
-            ? footer.id
-            : settings.defaultFooter,
-        sections: {
-          ...settings.sections,
-          services: {
-            ...settings.sections?.services,
-            heading:
-              settings.sections?.services?.heading ||
-              (locale === 'ru' ? 'Услуги' : 'Services'),
-          },
-          cases: {
-            ...settings.sections?.cases,
-            heading:
-              settings.sections?.cases?.heading ||
-              (locale === 'ru' ? 'Наши работы' : 'Our work'),
-          },
-          blog: {
-            ...settings.sections?.blog,
-            header:
-              !settings.sections?.blog?.header ||
-              oldBlogHeader?.title === 'Блог — демо'
-                ? blogHeader.id
-                : settings.sections.blog.header,
-            heading:
-              settings.sections?.blog?.heading ||
-              (locale === 'ru' ? 'Блог' : 'Blog'),
-            authorsHeading:
-              settings.sections?.blog?.authorsHeading ||
-              (locale === 'ru' ? 'Авторы' : 'Authors'),
-            tagsHeading:
-              settings.sections?.blog?.tagsHeading ||
-              (locale === 'ru' ? 'Теги' : 'Tags'),
-          },
+    const nextSettings = {
+      phone: settings.phone || '+7 (993) 440-46-00',
+      email: settings.email || 'info@usk-dev.ru',
+      telegram: settings.telegram || 'https://t.me/uskelenovru',
+      defaultHeader:
+        !settings.defaultHeader || oldHeader?.title === 'Основная — демо'
+          ? header.id
+          : settings.defaultHeader,
+      defaultFooter:
+        !settings.defaultFooter || oldFooter?.title === 'Основной — демо'
+          ? footer.id
+          : settings.defaultFooter,
+      sections: {
+        ...settings.sections,
+        services: {
+          ...settings.sections?.services,
+          heading:
+            settings.sections?.services?.heading ||
+            (locale === 'ru' ? 'Услуги' : 'Services'),
+        },
+        cases: {
+          ...settings.sections?.cases,
+          heading:
+            settings.sections?.cases?.heading ||
+            (locale === 'ru' ? 'Наши работы' : 'Our work'),
+        },
+        blog: {
+          ...settings.sections?.blog,
+          header:
+            !settings.sections?.blog?.header ||
+            oldBlogHeader?.title === 'Блог — демо'
+              ? blogHeader.id
+              : settings.sections.blog.header,
+          heading:
+            settings.sections?.blog?.heading ||
+            (locale === 'ru' ? 'Блог' : 'Blog'),
+          authorsHeading:
+            settings.sections?.blog?.authorsHeading ||
+            (locale === 'ru' ? 'Авторы' : 'Authors'),
+          tagsHeading:
+            settings.sections?.blog?.tagsHeading ||
+            (locale === 'ru' ? 'Теги' : 'Tags'),
         },
       },
-    })
+    }
+    if (
+      Object.entries(nextSettings).some(
+        ([key, value]) =>
+          JSON.stringify(settings[key as keyof typeof settings]) !==
+          JSON.stringify(value),
+      )
+    ) {
+      await payload.updateGlobal({
+        slug: 'site-settings',
+        locale,
+        data: nextSettings,
+      })
+    }
   }
   try {
     const response = await fetch(

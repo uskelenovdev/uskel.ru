@@ -2,6 +2,7 @@ import { getPayload, type CollectionSlug, type Where } from 'payload'
 import sharp from 'sharp'
 import config from '../src/payload.config'
 
+if (process.env.DEPLOYMENT_ENV === 'production' || process.env.SITE_INDEXING === 'true') throw new Error('Demo seeding is forbidden in indexing-enabled production')
 const payload = await getPayload({ config })
 // Only create missing demo records; never replace the owner's existing content.
 async function ensure(collection: CollectionSlug, where: Where, data: Record<string, unknown>) {

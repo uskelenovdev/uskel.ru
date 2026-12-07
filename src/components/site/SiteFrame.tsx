@@ -1,3 +1,4 @@
+import { Attribution } from './Attribution'
 import { Breadcrumbs } from '../seo/Breadcrumbs'
 import type { Crumb } from '@/lib/seo/page'
 import type { ReactNode } from 'react'
@@ -73,6 +74,7 @@ export async function SiteFrame({
         <a className="skip-link" href="#main-content">
           {locale === 'ru' ? 'К содержимому' : 'Skip to content'}
         </a>
+        <Attribution />
         <SiteHeader
           locale={locale}
           variant={head?.variant || 'default'}

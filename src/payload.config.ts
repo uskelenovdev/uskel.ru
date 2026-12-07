@@ -8,6 +8,7 @@ import { buildConfig } from 'payload'
 import { IndexNowEvents } from './collections/IndexNowEvents'
 import { indexNowTask } from './lib/seo/indexnow'
 import { Users } from './collections/Users'
+import { MailSettings } from './globals/MailSettings'
 import { SiteSettings } from './globals/SiteSettings'
 import { Pages, Services, Cases, Posts } from './collections/Content'
 import {
@@ -29,6 +30,8 @@ import {
 import { hasJobsToken } from './lib/cms/scheduling'
 import { authenticated, isAdmin } from './access'
 import sharp from 'sharp'
+import { emailAdapter } from './lib/email/config'
+import { leadEmailTask } from './lib/email/leads'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const serverURL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
@@ -41,6 +44,7 @@ if (!process.env.PAYLOAD_SECRET || !process.env.DATABASE_URI) {
 
 export default buildConfig({
   serverURL,
+  email: emailAdapter(),
   secret: process.env.PAYLOAD_SECRET,
   admin: {
     user: Users.slug,
@@ -74,12 +78,12 @@ export default buildConfig({
     Leads,
     Redirects,
   ],
-  globals: [SiteSettings],
+  globals: [SiteSettings, MailSettings],
   editor: lexicalEditor(),
   sharp,
   upload: { limits: { fileSize: 100 * 1024 * 1024 }, abortOnLimit: true },
   jobs: {
-    tasks: [indexNowTask],
+    tasks: [indexNowTask, leadEmailTask],
     enableConcurrencyControl: true,
     access: {
       run: ({ req }) => isAdmin(req.user) || hasJobsToken(req),

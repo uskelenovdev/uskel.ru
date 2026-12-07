@@ -26,6 +26,13 @@ do {
       console.error(
         `IndexNow outbox dispatcher returned HTTP ${dispatch.status}`,
       )
+    const mail = await fetch(new URL('/api/lead-notifications', baseURL), {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!mail.ok)
+      console.error(`Lead email dispatcher returned HTTP ${mail.status}`)
     const response = await fetch(
       new URL('/api/payload-jobs/run?limit=20', baseURL),
       {

@@ -81,6 +81,10 @@ export async function POST(request: Request) {
         message,
         submissionID,
         source: str('source', 500),
+        landingPage: str('landingPage', 500),
+        referrer: str('referrer', 500),
+        consentAt: new Date().toISOString(),
+        notification: { status: 'pending', requestedAt: new Date().toISOString() },
         utm: Object.fromEntries(
           ['source', 'medium', 'campaign', 'term', 'content'].map((key) => [
             key,

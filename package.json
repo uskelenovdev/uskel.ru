@@ -28,10 +28,12 @@
     "seo:audit": "node scripts/seo-audit.mjs",
     "test:seo:indexnow": "tsx scripts/test-indexnow.ts",
     "test:seo:production": "node scripts/test-seo-production.mjs",
-    "test:cases:migration": "tsx scripts/test-case-url-migration.ts"
+    "test:cases:migration": "tsx scripts/test-case-url-migration.ts",
+    "seed:stage4": "npm run seed:design && payload run scripts/seed-stage4.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/email-nodemailer": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/translations": "3.94.2",
