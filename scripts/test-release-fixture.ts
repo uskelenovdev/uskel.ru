@@ -52,7 +52,7 @@ try {
     },
   })
   await payload.db.drizzle.execute(
-    sql`INSERT INTO leads (name,phone,message,source,submission_id,status) VALUES ('Заявка до обновления','+79990000001','Сохранить при миграции','/contacts/','00000000-0000-4000-8000-000000000041','new')`,
+    sql`INSERT INTO leads (name,phone,message,source,submission_i_d,status) VALUES ('Заявка до обновления','+79990000001','Сохранить при миграции','/contacts/','00000000-0000-4000-8000-000000000041','new')`,
   )
 } finally {
   await payload.destroy()

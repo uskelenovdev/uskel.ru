@@ -125,11 +125,11 @@ try {
       )
     }
     const lead = await after.query(
-      'SELECT name,phone,message,source,submission_id FROM leads',
+      'SELECT name,phone,message,source,submission_i_d FROM leads',
     )
     assert.equal(lead.rows[0].name, 'Заявка до обновления')
     assert.equal(
-      lead.rows[0].submission_id,
+      lead.rows[0].submission_i_d,
       '00000000-0000-4000-8000-000000000041',
     )
     assert.equal(
