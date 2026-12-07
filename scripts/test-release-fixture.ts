@@ -1,5 +1,9 @@
 import { getPayload } from 'payload'
-import { sql } from '@payloadcms/db-postgres'
+import {
+  sql,
+  type MigrateUpArgs,
+  type MigrateDownArgs,
+} from '@payloadcms/db-postgres'
 import config from '../src/payload.config'
 import { migrations } from '../src/migrations'
 if (
@@ -10,7 +14,15 @@ if (
   throw new Error('Disposable fixture database required')
 const payload = await getPayload({ config })
 try {
-  await payload.db.migrate({ migrations: migrations.slice(0, -1) })
+  await payload.db.migrate({
+    migrations: migrations
+      .slice(0, -1)
+      .map((m) => ({
+        name: m.name,
+        up: (args) => m.up(args as MigrateUpArgs),
+        down: (args) => m.down(args as MigrateDownArgs),
+      })),
+  })
   await payload.create({
     collection: 'users',
     data: {

@@ -22,6 +22,7 @@ try {
   Object.assign(process.env, {
     DATABASE_URI: uri.href,
     DEPLOYMENT_ENV: 'test',
+    NEXT_PUBLIC_SERVER_URL: 'http://localhost:3999',
     SITE_INDEXING: 'false',
     INDEXNOW_ENABLED: 'false',
     MAIL_ENABLED: 'false',
