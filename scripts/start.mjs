@@ -17,7 +17,14 @@ try {
 const child = spawn(process.execPath, [path.join(output, 'server.js')], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, HOSTNAME: process.env.APP_HOST || 'localhost', PORT: process.env.PORT || '3000' },
+  env: {
+    ...process.env,
+    // Next standalone changes cwd to its build folder. Uploads must stay with
+    // the project (or the configured persistent directory), shared with CLI.
+    MEDIA_DIR: path.resolve(root, process.env.MEDIA_DIR || 'media'),
+    HOSTNAME: process.env.APP_HOST || 'localhost',
+    PORT: process.env.PORT || '3000',
+  },
 })
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => child.kill(signal))
