@@ -110,7 +110,11 @@ export default buildConfig({
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URI },
     // Schema push is for local development; production uses versioned migrations.
-    push: process.env.NODE_ENV !== 'production',
+    push:
+      process.env.NODE_ENV !== 'production' &&
+      !['dev', 'production', 'test'].includes(
+        process.env.DEPLOYMENT_ENV || 'local',
+      ),
   }),
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
 }).then((config) => {

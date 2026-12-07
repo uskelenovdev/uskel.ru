@@ -76,3 +76,8 @@ jobs:
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT
           npm run test:seo:production
+
+      - name: Rehearse backup, restore and release on isolated databases
+        env:
+          PG_DOCKER_CONTAINER: ${{ job.services.postgres.id }}
+        run: npm run test:release
