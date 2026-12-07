@@ -110,6 +110,19 @@ try {
   } finally {
     await before.end()
   }
+  let buildAfterFailure = false
+  await assert.rejects(
+    release('prepare', {
+      migrate: async () => {
+        throw new Error('test migration failure')
+      },
+      build: async () => {
+        buildAfterFailure = true
+      },
+    }),
+    /migration failure/,
+  )
+  assert.equal(buildAfterFailure, false)
   const prepared = await release('prepare', { build: async () => {} })
   assert.equal(prepared.after.length, prepared.before.length + 1)
   const after = await connect()
@@ -163,7 +176,8 @@ try {
   }
   // Failed build never produces a new prepared receipt, and does not restore old data.
   const receiptPath = path.join(process.env.RELEASE_STATE_DIR, 'prepared.json'),
-    receipt = await readFile(receiptPath, 'utf8')
+    previousReceipt = await readFile(receiptPath, 'utf8')
+  assert.ok(previousReceipt)
   await assert.rejects(
     release('prepare', {
       build: async () => {
@@ -172,7 +186,16 @@ try {
     }),
     /build failure/,
   )
-  assert.equal(await readFile(receiptPath, 'utf8'), receipt)
+  await assert.rejects(readFile(receiptPath, 'utf8'), /ENOENT/)
+  assert.equal(
+    JSON.parse(
+      await readFile(
+        path.join(process.env.RELEASE_STATE_DIR, 'attempt.json'),
+        'utf8',
+      ),
+    ).state,
+    'failed',
+  )
   console.log(
     'PASS migration on a restored content copy; users, translations, versions, media, lead and schedule preserved; no-op redeploy, locks, failure stops release',
   )

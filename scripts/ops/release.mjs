@@ -106,12 +106,21 @@ function environment() {
     if (
       !value ||
       !path.isAbsolute(value) ||
-      value === root ||
-      value.startsWith(root + path.sep)
+      path.resolve(value) === root ||
+      path.resolve(value).startsWith(root + path.sep)
     )
       throw new Error(
         `${label} must be an absolute persistent directory outside the checkout`,
       )
+  if (
+    env === 'test' &&
+    !/^uskel_restore_(source|target)_[a-z0-9_]+$/.test(
+      new URL(process.env.DATABASE_URI).pathname.slice(1),
+    )
+  )
+    throw new Error(
+      'Test releases require a disposable uskel_restore_source_* or uskel_restore_target_* database',
+    )
   if (env !== 'test') {
     const u = new URL(process.env.DATABASE_URI),
       suffix = env === 'production' ? 'prod' : 'dev'
@@ -148,7 +157,9 @@ export async function release(
   await mkdir(state, { recursive: true, mode: 0o700 })
   const client = await connect(),
     lockFile = path.join(state, 'release.lock')
-  let lock
+  let lock,
+    attempt,
+    phase = 'preflight'
   try {
     const locked = await client.query(
       'SELECT pg_try_advisory_lock(873421,hashtext(current_database())) AS ok',
@@ -191,6 +202,14 @@ export async function release(
       }).trim()
     )
       throw new Error('Prepare requires a clean committed checkout')
+    attempt = { commit: sha, startedAt: new Date().toISOString() }
+    await json(path.join(state, 'attempt.json'), {
+      ...attempt,
+      state: 'preparing',
+    })
+    await unlink(path.join(state, 'prepared.json')).catch((error) => {
+      if (error.code !== 'ENOENT') throw error
+    })
     const directory = path.join(
       state,
       'backups',
@@ -201,17 +220,25 @@ export async function release(
     // only this parent session while checking the maintenance window.
     const ownPID = (await client.query('SELECT pg_backend_pid() AS pid'))
       .rows[0].pid
+    phase = 'backup'
     const bundle = await backup(directory, { allowedPID: ownPID })
-    if (before.pending.length) await migrate()
+    phase = 'migration'
+    try {
+      if (before.pending.length) await migrate()
+    } finally {
+      const completed = await ledger(client)
+      await json(stateFile + '.tmp', {
+        identity: dbIdentity(),
+        migrations: Object.fromEntries(
+          completed.map((name) => [name, before.available[name]]),
+        ),
+      })
+      await rename(stateFile + '.tmp', stateFile)
+    }
     const after = await migrationStatus(client, stateFile)
     if (after.pending.length)
       throw new Error('Migration command did not apply all pending migrations')
-    // Save successful migration hashes even if the later build fails.
-    await json(stateFile + '.tmp', {
-      identity: dbIdentity(),
-      migrations: after.available,
-    })
-    await rename(stateFile + '.tmp', stateFile)
+    phase = 'build'
     await build()
     await access(path.join(root, '.next/standalone/server.js'))
     const receipt = {
@@ -229,7 +256,19 @@ export async function release(
       ).trim(),
     }
     await json(path.join(state, 'prepared.json'), receipt)
+    await json(path.join(state, 'attempt.json'), {
+      ...attempt,
+      state: 'prepared',
+    })
     return receipt
+  } catch (error) {
+    if (attempt)
+      await json(path.join(state, 'attempt.json'), {
+        ...attempt,
+        state: 'failed',
+        phase,
+      })
+    throw error
   } finally {
     if (lock) {
       await lock.close()

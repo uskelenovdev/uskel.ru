@@ -18,13 +18,17 @@ export async function backup(directory, { allowedPID = 0 } = {}) {
     throw new Error('BACKUP_DIR must be an absolute new directory')
   if (!process.env.MEDIA_DIR || !path.isAbsolute(process.env.MEDIA_DIR))
     throw new Error('MEDIA_DIR must be absolute')
-  if (directory === root || directory.startsWith(root + path.sep))
+  if (
+    path.resolve(directory) === root ||
+    path.resolve(directory).startsWith(root + path.sep)
+  )
     throw new Error('Backups must be outside the checkout')
   if (
     directory === process.env.MEDIA_DIR ||
     directory.startsWith(process.env.MEDIA_DIR + path.sep)
   )
     throw new Error('Backup destination cannot be inside uploads')
+  directory = path.resolve(directory)
   const client = await connect()
   try {
     await quiescent(client, allowedPID)
@@ -57,6 +61,9 @@ export async function backup(directory, { allowedPID = 0 } = {}) {
       JSON.stringify(uploads)
     )
       throw new Error('Uploads changed during backup; bundle is incomplete')
+    await quiescent(client, allowedPID)
+    if (JSON.stringify(await digest(client)) !== JSON.stringify(data))
+      throw new Error('Database changed during backup; bundle is incomplete')
     const manifest = {
       version: 1,
       sourceIdentity: dbIdentity(),
@@ -99,8 +106,8 @@ export async function restore(directory, uri, media) {
   if (
     !media ||
     !path.isAbsolute(media) ||
-    media === root ||
-    media.startsWith(root + path.sep)
+    path.resolve(media) === root ||
+    path.resolve(media).startsWith(root + path.sep)
   )
     throw new Error(
       'Restore uploads into a new absolute directory outside the checkout',
